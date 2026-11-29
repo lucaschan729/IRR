@@ -1,318 +1,421 @@
   <!DOCTYPE html>
   <html lang="zh-HK">
   <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#0f172a">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1322">
   <title>計劃書回報分析</title>
   <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
   <style>
-  :root{--navy:#0f172a;--navy2:#1e293b;--gold:#b45309;--gold2:#f59e0b;--soft:#fffbeb;--line:#e2e8f0;--line2:#cbd5e1;--mut:#64748b;--bg:#f1f4fa;--red:#dc2626;--teal:#0f766e;--blue:#1d4ed8}
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;font-family:-apple-system,"PingFang HK","Microsoft JhengHei","Noto Sans TC",sans-serif;background:var(--bg);color:var(--navy);-webkit-font-smoothing:antialiased;line-height:1.5}
-  header{position:relative;overflow:hidden;background:radial-gradient(circle at 85% 0%,rgba(245,158,11,.3),transparent 45%),linear-gradient(135deg,#0b1222,#1e293b 60%,#2b3a52);color:#fff;padding:46px 20px 84px}
-  header::before{content:"";position:absolute;right:-80px;top:-90px;width:260px;height:260px;border-radius:50%;border:38px solid rgba(245,158,11,.14)}
-  header::after{content:"";position:absolute;left:-60px;bottom:-110px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.04)}
-  .hd{max-width:1120px;margin:0 auto;position:relative;z-index:1}
-  .eye{font-size:11px;letter-spacing:4px;color:#fcd34d;margin-bottom:8px}
-  header h1{margin:0 0 10px;font-size:32px;letter-spacing:2px}
-  header h1 span{color:var(--gold2)}
-  header p{margin:0;color:#cbd5e1;font-size:14px;max-width:640px}
-  main{max-width:1120px;margin:-52px auto 0;padding:0 14px 48px;position:relative;z-index:1}
-  section{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;margin-bottom:18px;box-shadow:0 10px 30px rgba(15,23,42,.06)}
-  h2{margin:0 0 16px;font-size:18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  h2 i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#fff;font-size:14px;font-weight:700;flex:none;box-shadow:0 4px 10px rgba(180,83,9,.3)}
-  h2 small{font-weight:400;color:var(--mut);font-size:12px}
-  h2 .sn{font-size:12px;font-weight:600;color:var(--gold);background:var(--soft);border:1px solid #fcd34d;border-radius:999px;padding:2px 10px}
-  h2 .sn:empty{display:none}
-  .hide{display:none!important}
-  .drop{display:block;border:2px dashed var(--gold2);background:linear-gradient(135deg,#fffbeb,#fef3c7);border-radius:16px;padding:36px 20px;text-align:center;cursor:pointer;font-weight:700;font-size:16px;transition:.15s}
-  .drop:hover,.drop.over{background:#fde68a;transform:translateY(-2px);box-shadow:0 10px 24px rgba(245,158,11,.22)}
-  .drop small{display:block;font-weight:400;font-size:13px;color:var(--mut);margin-top:6px}
-  .drop input{display:none}
-  .status{margin-top:10px;font-size:13px;color:var(--mut);white-space:pre-line;line-height:1.7}
-  .status.err{color:var(--red)}
-  input[type=text],input[type=number],select{border:1.5px solid var(--line2);border-radius:10px;padding:8px 11px;font-size:14px;font-family:inherit;background:#fff;color:var(--navy);outline:none;transition:.15s}
-  input:focus,select:focus{border-color:var(--gold2);box-shadow:0 0 0 4px rgba(245,158,11,.18)}
-  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  .modebar{position:sticky;top:8px;z-index:30;margin-bottom:18px}
-  .schbar{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:16px;padding:7px 10px;margin-bottom:6px;box-shadow:0 10px 28px rgba(15,23,42,.14)}
-  .schbar>span{font-size:13px;font-weight:700;color:var(--mut);flex:none}
-  .schbar .chips{margin:0;flex:1;flex-wrap:nowrap;overflow-x:auto}
-  .schbar .chips button{flex:none;white-space:nowrap}
-  .tabs{display:flex;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:16px;padding:5px;box-shadow:0 10px 28px rgba(15,23,42,.14)}
-  .tabs button{flex:1;border:0;background:transparent;padding:12px;border-radius:12px;font-size:15px;font-weight:700;color:var(--mut);cursor:pointer;font-family:inherit;transition:.15s}
-  .tabs button.on{background:linear-gradient(135deg,#0f172a,#334155);color:#fff;box-shadow:0 4px 12px rgba(15,23,42,.3),inset 0 -3px 0 var(--gold2)}
-  .tabs button:disabled{opacity:.35;cursor:not-allowed}
-  .sel{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
-  .sel b{font-size:30px;letter-spacing:.5px}
-  .sel span{font-size:18px;color:var(--gold);font-weight:700;background:var(--soft);border-radius:999px;padding:1px 12px}
-  input[type=range]{width:100%;accent-color:var(--gold2);margin:8px 0 14px}
-  .chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
-  .chips button,.btn{border:1.5px solid var(--line2);background:#fff;border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer;color:var(--navy);font-family:inherit;transition:.15s}
-  .chips button:hover,.btn:hover{border-color:var(--navy)}
-  .chips button:active,.btn:active{transform:scale(.97)}
-  .btn:disabled{opacity:.6;cursor:wait}
-  .chips button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-  #sch2 button.on{background:var(--gold);border-color:var(--gold);font-weight:700}
-  #cpv button{border-width:2px;font-weight:600}
-  #cpk button.on,#xpS button.on{background:var(--gold);border-color:var(--gold)}
-  #itK button.on,#xpK button.on{background:var(--teal);border-color:var(--teal)}
-  .itbar{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;font-size:13px}
-  .itbar>span{flex:none;font-weight:700;color:var(--mut);padding-top:7px}
-  .itbar .chips{margin:0}
-  .btn.pri{background:linear-gradient(135deg,#0f172a,#334155);color:#fff;border-color:transparent;font-weight:600;box-shadow:0 4px 10px rgba(15,23,42,.2)}
-  .btn.pri:hover{background:var(--navy2)}
-  .btn.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#fff;border-color:transparent;font-weight:600;box-shadow:0 4px 10px rgba(180,83,9,.25)}
-  .seg{display:inline-flex;background:var(--bg);border-radius:10px;padding:3px;border:1px solid var(--line)}
-  .seg button{border:0;background:transparent;padding:7px 13px;border-radius:8px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer;font-family:inherit}
-  .seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(15,23,42,.15)}
-  .seg button:disabled{opacity:.4;cursor:not-allowed}
-  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
-  .tile{border:1px solid var(--line);border-radius:14px;padding:14px 15px;background:#fff;transition:.15s}
-  .tile:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(15,23,42,.08)}
-  .tile small{display:block;color:var(--mut);font-size:12px;margin-bottom:4px}
-  .tile b{font-size:19px}
-  .tile.hi{background:linear-gradient(135deg,#0f172a,#334155);border-color:transparent;box-shadow:inset 0 3px 0 var(--gold2)}
-  .tile.hi small{color:#cbd5e1}
-  .tile.hi b{color:#fcd34d}
-  .calc{background:var(--bg);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.9}
-  .calc summary{cursor:pointer;font-weight:600;color:var(--mut)}
-  .calc div{white-space:pre-line;margin-top:6px}
-  .kset{background:var(--bg);border-radius:12px;padding:12px 14px;font-size:13px;margin-top:12px}
-  .kset summary{cursor:pointer;font-weight:600;color:var(--mut)}
-  .kset[open] summary{margin-bottom:10px}
-  .tbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:18px 0 10px;padding-top:16px;border-top:1px dashed var(--line2)}
-  .tbar .sp{flex:1}
-  .tw{overflow-x:auto;border:1px solid var(--line2);border-radius:14px}
-  .tw.tall{max-height:70vh;overflow:auto}
-  .tw::-webkit-scrollbar{height:8px;width:8px}
-  .tw::-webkit-scrollbar-thumb{background:var(--line2);border-radius:8px}
-  table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
-  th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
-  th:last-child,td:last-child{border-right:0}
-  tbody tr:last-child td{border-bottom:0}
-  thead th{background:var(--navy);color:#fff;font-size:13px;font-weight:600;text-align:center;position:sticky;top:0;z-index:2}
-  th.hp{background:#9f1239}th.hn{background:var(--navy)}th.ho{background:var(--teal)}
-  tbody td{background:#fff}
-  tbody tr:nth-child(even) td{background:#f8fafc}
-  tbody td:first-child{font-weight:700;text-align:center}
-  td.cg{color:var(--teal)}
-  td.cn{color:#7c3aed}
-  td.ct{font-weight:700}
-  td.cr{color:var(--gold);font-weight:700}
-  td.cp{color:#9f1239}
-  td.co{color:var(--teal)}
-  td.best{background:var(--soft)!important;color:var(--gold);font-weight:700}
-  td small{color:var(--mut);font-weight:400}
-  tr.cur td{background:#fef3c7!important}
-  tr.pick{cursor:pointer}
-  tr.pick:hover td{background:#fffbeb}
-  /* 回報分析表：分組標題 + 固定首欄 */
-  #tb thead tr.g th{height:30px;padding:0 12px;font-size:12px;letter-spacing:2px;border-right:2px solid #fff;border-bottom:0}
-  #tb thead tr:not(.g) th{top:29px;color:var(--navy);border-bottom:2px solid var(--line2)}
-  #tb th.ga{background:#0f172a}#tb th.gd{background:#1d4ed8}#tb th.gb{background:#0f766e}#tb th.gc{background:#b45309}
-  #tb th.la{background:#e2e8f0}#tb th.ld{background:#dbeafe}#tb th.lb{background:#ccfbf1}#tb th.lc{background:#fef3c7}
-  #tb tbody td:first-child{position:sticky;left:0;z-index:1;border-right:2px solid var(--line2)}
-  #tb tr.key td:first-child{box-shadow:inset 5px 0 0 var(--gold2)}
-  /* 方案對比：每個方案一欄 */
-  .csum{background:var(--soft);border:1px solid #fcd34d;border-radius:14px;padding:14px 18px;font-size:14px;margin-bottom:4px}
-  .csum>b{font-size:15px}
-  .csum ul{margin:6px 0 0;padding-left:20px;line-height:1.9}
-  .cph{display:flex;align-items:baseline;gap:8px;font-weight:700;font-size:17px;margin:22px 0 8px;padding-left:10px;border-left:5px solid var(--gold2)}
-  .cph small{font-weight:400;font-size:13px;color:var(--mut)}
-  table.cmp td{font-size:15px;padding:11px 14px}
-  table.cmp thead th{padding:10px 12px}
-  table.cmp thead th.sh{white-space:normal;min-width:140px;max-width:240px;line-height:1.35;font-size:13px}
-  table.cmp th.sh .ty{display:inline-block;font-size:11px;font-weight:400;background:rgba(255,255,255,.2);border-radius:999px;padding:0 9px;margin-top:4px}
-  table.cmp tbody td:first-child{background:#f1f5f9!important;border-right:2px solid var(--line2)}
-  table.cmp td.df{color:var(--mut);font-size:13px}
-  #pt td{text-align:center}
-  #mpTb th{padding:6px}
-  #mpTb select{font-size:12px;padding:5px 6px;max-width:150px}
-  .note{font-size:12px;color:var(--mut);margin-top:10px;line-height:1.7}
-  .foot{margin-top:12px;font-size:14px;font-weight:600;background:var(--soft);border-left:4px solid var(--gold2);border-radius:10px;padding:10px 14px}
-  label.ck{font-size:13px;display:inline-flex;align-items:center;gap:4px}
-  .msr{padding:8px 10px;border-radius:12px;border:1px solid transparent;margin-bottom:6px;font-size:13px;opacity:.55}
-  .msr.act{opacity:1;background:var(--soft);border-color:#fcd34d}
-  .msr input{flex:1;min-width:200px}
-  .tag{display:inline-block;min-width:64px;text-align:center;padding:4px 10px;border-radius:999px;color:#fff;font-weight:700;font-size:12px}
-  .tag.b{background:var(--teal)}.tag.w{background:var(--blue)}
-  .step{border:1px solid var(--line);border-radius:14px;padding:14px 16px 4px;margin-bottom:12px;background:#fcfcfe}
-  .step .chips{margin-bottom:10px}
-  .step .row{margin-bottom:10px}
-  .sl{font-size:14px;font-weight:700;margin-bottom:10px}
-  .sl b{display:inline-block;background:var(--navy);color:#fff;border-radius:6px;padding:2px 8px;font-size:12px;margin-right:8px}
-  .sl small{font-weight:400;color:var(--mut)}
-  .xlbox{margin-top:12px;border:1px solid #fcd34d;background:var(--soft);border-radius:14px;padding:14px 16px}
-  #xlList{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
-  #xlList label{font-size:14px}
-  .adv{text-align:center;margin:4px 0 18px}
-  .adv button{border:1px dashed var(--line2);background:transparent;color:var(--mut);border-radius:999px;padding:8px 18px;font-size:13px;cursor:pointer;font-family:inherit}
-  .adv button:hover{color:var(--navy);border-color:var(--navy)}
-  #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:10px 22px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:99;box-shadow:0 8px 24px rgba(15,23,42,.3);white-space:nowrap}
-  #toast.on{opacity:1;transform:translateX(-50%)}
-  @media(max-width:600px){header h1{font-size:25px}section{padding:16px}th,td{padding:8px 9px;font-size:13px}table.cmp td{font-size:14px;padding:9px 10px}table.cmp thead th.sh{min-width:110px}}
+    :root{--navy:#141a2e;--navy2:#252e4d;--gold:#e8a33d;--gold-d:#c47f22;--gold2:#f3cf8a;--bg:#f1f3f8;--line:#e3e7f0;--line2:#c9d1e0;--dash:#bcc5d6;--text:#1b2233;--mut:#6c778c;--red:#d6453d;--teal:#0f766e;--blue:#1d4ed8;--soft:#f6f8fc;--cream:#fff8ec}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{margin:0;font-family:-apple-system,"PingFang HK","Microsoft JhengHei","Noto Sans TC",sans-serif;background:var(--bg);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased}
+    .hide{display:none!important}
 
-  /* ===== PDF 範本（畫面外渲染；直向 794×1123px，橫向 1123×794px） ===== */
-  #pdfWrap{position:absolute;left:-10000px;top:0}
-  .pp{width:794px;height:1123px;background:#fff;color:#0f172a;display:flex;flex-direction:column;overflow:hidden;font-family:"PingFang HK","Microsoft JhengHei","Noto Sans TC","Heiti TC",sans-serif;line-height:1.4}
-  .pp.ls{width:1123px;height:794px}
-  .pp-head{height:104px;flex:none;background:#0f172a;color:#fff;padding:0 46px;display:flex;justify-content:space-between;align-items:center;gap:24px}
-  .pp-hl{flex:1;min-width:0}
-  .pp-eye{font-size:11px;letter-spacing:3px;color:#fcd34d}
-  .pp-title{font-size:24px;font-weight:700;letter-spacing:1px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .pp-date{flex:none;text-align:right;border-left:3px solid #f59e0b;padding-left:14px}
-  .pp-date small{display:block;font-size:10.5px;color:#cbd5e1}
-  .pp-date b{display:block;font-size:17px}
-  .pp-gold{height:5px;flex:none;background:#f59e0b}
-  .pp-body{flex:1;padding:18px 46px 0;overflow:hidden}
-  .pp-foot{flex:none;height:54px;margin:0 46px;border-top:1px solid #cbd5e1;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:9.5px;color:#64748b}
-  .pp-foot span:last-child{flex:none;font-weight:700;color:#0f172a}
-  .pp-cards{display:flex;gap:8px;height:80px;margin-bottom:6px}
-  .pp-cards div{flex:1;border:1px solid #e2e8f0;border-top:3px solid #0f172a;border-radius:8px;background:#f8fafc;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:0 6px}
-  .pp-cards div.hi{background:#fffbeb;border-color:#fcd34d;border-top-color:#b45309}
-  .pp-cards small{font-size:10.5px;color:#64748b}
-  .pp-cards b{font-size:14.5px;line-height:1.25;margin-top:3px}
-  .pp-cards .hi b{color:#b45309}
-  .pp-sec{height:26px;line-height:26px;margin:14px 0 8px;font-size:14.5px;font-weight:700;border-left:5px solid #f59e0b;padding-left:10px}
-  .pp-bar{height:36px;line-height:36px;margin-top:10px;background:#fef3c7;border-radius:8px;padding:0 14px;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden}
-  .pp-note{margin-top:8px;font-size:10px;color:#64748b;line-height:1.5}
-  .pp-use{display:inline-block;padding:1px 10px;border-radius:99px;font-weight:700;font-size:11px}
-  .pp-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
-  .pp table{width:100%;border-collapse:collapse;font-size:11.5px;white-space:nowrap}
-  .pp table.sm{font-size:10.5px}
-  .pp thead th{position:static;height:30px;padding:0 8px;background:#0f172a;color:#fff;font-size:10.5px;font-weight:700;text-align:center;border:1px solid #fff}
-  .pp thead tr.g th{height:24px;font-size:11px}
-  .pp thead th.ga{background:#0f172a}.pp thead th.gb{background:#0f766e}.pp thead th.gc{background:#b45309}.pp thead th.gd{background:#1d4ed8}.pp thead th.gp{background:#9f1239}
-  .pp thead th.la{background:#e2e8f0;color:#0f172a}.pp thead th.lb{background:#ccfbf1;color:#0f172a}.pp thead th.lc{background:#fef3c7;color:#0f172a}.pp thead th.ld{background:#dbeafe;color:#0f172a}.pp thead th.lp{background:#ffe4e6;color:#0f172a}
-  .pp tbody tr td{height:27px;padding:0 8px;text-align:right;font-weight:400;background:#fff;color:#0f172a;border:0;border-bottom:1px solid #e2e8f0}
-  .pp table.sm thead th,.pp table.sm tbody tr td{padding:0 5px}
-  .pp tbody tr.z td{background:#f8fafc}
-  .pp tbody tr td.k{text-align:center;font-weight:700}
-  .pp tbody tr td.c{text-align:center}
-  .pp tbody tr td.l{text-align:left;max-width:200px;overflow:hidden;text-overflow:ellipsis}
-  .pp.ls tbody tr td.l{max-width:330px;font-weight:700}
-  .pp tbody tr td.b{font-weight:700}
-  .pp tbody tr td.r{font-weight:700;color:#b45309}
-  .pp tbody tr td.tp{color:#9f1239}
-  .pp tbody tr td.tt{color:#0f766e}
-  .pp tbody tr td.top{background:#fef3c7;color:#b45309;font-weight:700}
-  .pp td small{font-size:9.5px;color:#64748b;font-weight:400}
+    /* ---------- 頁首 ---------- */
+    header{position:relative;overflow:hidden;background:linear-gradient(135deg,#0c1322 0%,#161d33 55%,#2a3252 100%);color:#fff;padding:40px 20px 104px}
+    header::before{content:"";position:absolute;right:-200px;top:-300px;width:560px;height:560px;border-radius:50%;background:rgba(232,163,61,.10);border:90px solid rgba(232,163,61,.17);pointer-events:none}
+    header::after{content:"";position:absolute;left:-150px;bottom:-270px;width:460px;height:460px;border-radius:50%;background:rgba(255,255,255,.05);pointer-events:none}
+    .hd,main{max-width:1120px;margin:0 auto}
+    .hd{position:relative;z-index:1}
+    .eyebrow{font-size:12px;letter-spacing:5px;color:#f2c25c;font-weight:500;margin-bottom:8px}
+    header h1{margin:0;font-size:40px;letter-spacing:2px;font-weight:800;line-height:1.25}
+    header h1 em{font-style:normal;color:var(--gold)}
+    header p{margin:14px 0 0;font-size:13px;line-height:1.8;color:#c6ccdb;max-width:660px}
+    /* 語言切換按鈕（由頁底的語言程式加入）：改為配合新版面的位置和顏色 */
+    .lang{top:-30px!important}
+    .lang button.on{background:linear-gradient(145deg,#f3cf8a,#e8a33d)!important;color:#141a2e!important}
+    main{padding:0 16px 20px;margin-top:-64px;position:relative;z-index:2}
+
+    /* ---------- 卡片 ---------- */
+    section{background:#fff;border-radius:22px;border:1px solid #e6e9f2;box-shadow:0 1px 2px rgba(20,26,46,.04),0 12px 32px rgba(20,26,46,.08);padding:28px;margin-bottom:22px;scroll-margin-top:130px}
+
+    /* ---------- 標題 ---------- */
+    /* 大標題：下方分隔線左端有一段金色粗線；左邊金色方塊；右邊英文副題 */
+    .chead{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+    .chead::after{content:"";position:absolute;left:0;bottom:-2px;width:72px;height:3px;border-radius:3px;background:linear-gradient(90deg,#eeae48,#d18a2a)}
+    .chead h2{margin-right:auto}
+    h2{margin:0;font-size:21px;font-weight:800;color:var(--navy);letter-spacing:1px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px}
+    h2 i,.th-bar b i{font-style:normal;font-size:10.5px;font-weight:600;letter-spacing:2.5px;color:#9aa5b8}
+    h2 .sn{font-size:12px;font-weight:700;letter-spacing:0;color:#7a5312;background:#fdefd3;border:1px solid #f0cd8a;border-radius:99px;padding:2px 11px}
+    h2 .sn:empty{display:none}
+    .num{background:linear-gradient(145deg,#eeae48,#b9742a);color:#fff;width:36px;height:36px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;flex-shrink:0;box-shadow:0 6px 14px rgba(196,127,34,.35)}
+    .lead{font-size:13px;color:var(--mut);margin:-6px 0 16px;line-height:1.7}
+    /* 小標題：金色直條＋粗體中文＋疏字距英文副題 */
+    .th-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:26px 0 12px;padding-top:20px;border-top:2px dashed var(--dash)}
+    .th-bar b{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-size:16px;font-weight:800;color:var(--navy);letter-spacing:1px;margin-right:auto}
+    .th-bar b::before{content:"";width:4px;height:17px;border-radius:2px;background:linear-gradient(#eeae48,#c47f22)}
+
+    /* ---------- 上傳 ---------- */
+    .drop{display:block;border:2px dashed var(--gold);background:var(--cream);border-radius:18px;padding:36px 20px;text-align:center;cursor:pointer;font-weight:800;font-size:16px;color:var(--navy);letter-spacing:.5px;transition:.15s}
+    .drop:hover,.drop.over{background:#fdefd3;transform:translateY(-2px);box-shadow:0 10px 24px rgba(232,163,61,.22)}
+    .drop small{display:block;font-weight:400;font-size:13px;color:var(--mut);margin-top:6px;letter-spacing:0}
+    .drop input{display:none}
+    .status{margin-top:10px;font-size:13px;color:var(--mut);white-space:pre-line;line-height:1.7}
+    .status.err{color:#8a2a25;background:#fdeeee;border-left:4px solid var(--red);border-radius:10px;padding:10px 14px}
+    .status.err:empty{display:none}
+
+    /* ---------- 表單 ---------- */
+    input[type=text],input[type=number],select{border:1px solid var(--line);border-radius:11px;padding:9px 12px;font-size:14px;font-family:inherit;background:#fff;color:var(--text);font-variant-numeric:tabular-nums;outline:0;transition:border-color .15s,box-shadow .15s}
+    input[type=text]:hover,input[type=number]:hover,select:hover{border-color:var(--line2)}
+    input[type=text]:focus,input[type=number]:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,163,61,.22)}
+    input::placeholder{color:#b3bccb;font-size:13px}
+    input[type=range]{width:100%;accent-color:var(--gold);margin:8px 0 14px}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    label.ck{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
+    label.ck input{width:17px;height:17px;margin:0;accent-color:var(--gold-d)}
+
+    /* ---------- 按鈕 ---------- */
+    /* 一般按鈕：白底；pri：深藍；gold：金色（主要動作） */
+    .btn{background:#fff;color:var(--navy);border:1px solid var(--line);border-radius:10px;padding:8px 15px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;transition:.15s}
+    .btn:hover{border-color:var(--gold);color:var(--gold-d);background:var(--cream)}
+    .btn:active{transform:scale(.96)}
+    .btn:disabled{opacity:.6;cursor:wait}
+    .btn.pri{background:var(--navy);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(20,26,46,.28)}
+    .btn.pri:hover{background:var(--navy2);color:#fff}
+    .btn.gold{background:linear-gradient(135deg,#eeae48,#d18a2a);color:#1a1f33;border-color:transparent;font-weight:700;box-shadow:0 6px 16px rgba(196,127,34,.3)}
+    .btn.gold:hover{filter:brightness(1.06);color:#1a1f33;transform:translateY(-1px)}
+    /* 可多選的膠囊按鈕 */
+    .chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+    .chips button{border:1px solid var(--line2);background:#fff;border-radius:99px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer;color:var(--navy2);font-family:inherit;transition:.15s}
+    .chips button:hover{border-color:var(--gold);background:var(--cream)}
+    .chips button:active{transform:scale(.97)}
+    .chips button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+    #cpv button{border-width:2px}
+    #cpk button.on,#xpS button.on{background:var(--gold-d);border-color:var(--gold-d)}
+    #itK button.on,#xpK button.on{background:var(--teal);border-color:var(--teal)}
+    /* 多選一的切換鈕 */
+    .seg{display:inline-flex;background:var(--soft);border-radius:11px;padding:3px;border:1px solid var(--line)}
+    .seg button{border:0;background:transparent;padding:7px 13px;border-radius:8px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer;font-family:inherit;transition:.15s}
+    .seg button.on{background:var(--navy);color:#fff;box-shadow:0 2px 6px rgba(20,26,46,.25)}
+    .seg button:disabled{opacity:.4;cursor:not-allowed}
+
+    /* ---------- 置頂導覽：上面切換方案，下面切換「不提取／提取」 ---------- */
+    .modebar{position:-webkit-sticky;position:sticky;top:0;z-index:30;margin-bottom:22px}
+    .schbar,.tabs{background:rgba(236,239,246,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 22px rgba(20,26,46,.12)}
+    .schbar{display:flex;align-items:center;gap:4px;padding:5px;margin-bottom:6px}
+    .schbar>span{flex:none;font-size:12px;font-weight:700;letter-spacing:1px;color:var(--mut);padding:0 8px 0 10px;border-right:1px solid #d5dbe8;margin-right:4px}
+    .schbar .chips{position:relative;margin:0;flex:1;min-width:0;gap:4px;flex-wrap:nowrap;align-items:center;overflow-x:auto;-webkit-overflow-scrolling:touch}
+    /* 方案按鈕本身透明、無邊框；目前方案由深藍色滑塊標示 */
+    .schbar .chips button{flex:0 0 auto;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;background:transparent;color:var(--mut);border-radius:10px;padding:8px 16px;font-size:14px;line-height:1.4;transition:color .3s}
+    .schbar .chips button:hover,.schbar .chips button.on{background:transparent;color:var(--navy)}
+    /* 深藍色滑塊：蓋在目前方案的按鈕上面，自己顯示方案名稱（白字），在按鈕之間平滑滑動 */
+    .ind{position:absolute;left:0;top:0;z-index:2;width:0;height:0;padding:0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;border-radius:10px;background:#141a2e;color:#fff;font-size:14px;font-weight:600;box-shadow:0 2px 8px rgba(20,26,46,.28);pointer-events:none;opacity:0;transition:transform .45s cubic-bezier(.3,.8,.2,1),width .45s cubic-bezier(.3,.8,.2,1),opacity .3s}
+    .ind.vis{opacity:1}
+    .tabs{display:flex;gap:4px;padding:5px}
+    .tabs button{flex:1;border:0;background:transparent;padding:10px;border-radius:10px;font-size:15px;font-weight:700;letter-spacing:1px;color:var(--mut);cursor:pointer;font-family:inherit;transition:.2s}
+    .tabs button.on{background:linear-gradient(135deg,#0c1322,#2a3252);color:#fff;box-shadow:0 4px 12px rgba(20,26,46,.28),inset 0 -3px 0 var(--gold)}
+    .tabs button:disabled{opacity:.35;cursor:not-allowed}
+
+    /* ---------- 回報分析 ---------- */
+    .itbar{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;font-size:13px}
+    .itbar>span{flex:none;font-size:12px;font-weight:700;letter-spacing:1px;color:var(--mut);padding-top:7px}
+    .itbar .chips{margin:0}
+    .sel{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+    .sel b{font-size:30px;font-weight:800;color:var(--navy);letter-spacing:.5px}
+    .sel span{font-size:15px;font-weight:800;color:#7a5312;background:#fdefd3;border:1px solid #f0cd8a;border-radius:99px;padding:2px 14px}
+    /* 數字卡：重點數字為深藍底金字 */
+    .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:14px}
+    .tile{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+    .tile small{display:block;color:var(--mut);font-size:12px;margin-bottom:2px}
+    .tile b{display:block;font-size:19px;color:var(--navy);font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+    .tile.hi{position:relative;overflow:hidden;background:linear-gradient(135deg,#0c1322,#2a3252);border:0;box-shadow:0 8px 20px rgba(20,26,46,.28)}
+    .tile.hi::after{content:"";position:absolute;right:-34px;top:-34px;width:96px;height:96px;border-radius:50%;border:16px solid rgba(232,163,61,.22)}
+    .tile.hi small{color:#c6ccdb}
+    .tile.hi b{color:var(--gold)}
+    /* 可收合的說明框 */
+    .calc,.kset{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:13px}
+    .calc{line-height:1.9}
+    .kset{margin-top:14px}
+    summary{cursor:pointer;font-weight:700;color:var(--navy2)}
+    .calc div{white-space:pre-line;margin-top:6px;color:var(--navy2)}
+    .kset[open]>summary{margin-bottom:12px}
+    .msr{padding:8px 10px;border-radius:12px;border:1px solid transparent;margin-bottom:6px;font-size:13px;opacity:.55}
+    .msr.act{opacity:1;background:var(--cream);border-color:#f0cd8a}
+    .msr input{flex:1;min-width:200px}
+    .tag{display:inline-block;min-width:64px;text-align:center;padding:3px 10px;border-radius:99px;color:#fff;font-weight:700;font-size:12px}
+    .tag.b{background:var(--teal)}.tag.w{background:var(--blue)}
+
+    /* ---------- 表格 ---------- */
+    .tw{overflow-x:auto;border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 14px rgba(20,26,46,.05)}
+    .tw.tall{max-height:70vh;overflow:auto}
+    .tw::-webkit-scrollbar{height:8px;width:8px}
+    .tw::-webkit-scrollbar-thumb{background:var(--line2);border-radius:8px}
+    table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+    th,td{padding:10px 13px;text-align:right;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+    th:last-child,td:last-child{border-right:0}
+    tbody tr:last-child td{border-bottom:0}
+    thead th{background:var(--navy);color:#e9edf6;font-size:13.5px;font-weight:700;text-align:center;position:sticky;top:0;z-index:2}
+    th.hp{background:#9f1239}th.hn{background:var(--navy)}th.ho{background:var(--teal)}
+    tbody td{background:#fff}
+    tbody tr:nth-child(even) td{background:#fafbfd}
+    tbody td:first-child{font-weight:700;text-align:center}
+    td.cg{color:var(--teal)}
+    td.cn{color:#7c3aed}
+    td.ct{font-weight:800}
+    td.cr{color:var(--gold-d);font-weight:700}
+    td.cp{color:#9f1239}
+    td.co{color:var(--teal)}
+    td.best{background:#fdefd3!important;color:#7a5312;font-weight:800}
+    td small{color:var(--mut);font-weight:400}
+    tr.cur td{background:#fdefd3!important}
+    tr.pick{cursor:pointer}
+    tr.pick:hover td{background:var(--cream)}
+    /* 回報分析表：分組標題 + 固定首欄 */
+    #tb thead tr.g th{height:30px;padding:0 12px;font-size:12px;letter-spacing:2px;border-right:2px solid #fff;border-bottom:0}
+    #tb thead tr:not(.g) th{top:29px;color:var(--navy);border-bottom:2px solid var(--line2)}
+    #tb th.ga{background:#141a2e}#tb th.gd{background:#1d4ed8}#tb th.gb{background:#0f766e}#tb th.gc{background:#c47f22}
+    #tb th.la{background:#e6eaf3}#tb th.ld{background:#dbeafe}#tb th.lb{background:#ccfbf1}#tb th.lc{background:#fdefd3}
+    #tb tbody td:first-child{position:sticky;left:0;z-index:1;border-right:2px solid var(--line2)}
+    #tb tr.key td:first-child{box-shadow:inset 5px 0 0 var(--gold)}
+    #pt td{text-align:center}
+    #mpTb th{padding:6px}
+    #mpTb select{font-size:12px;padding:5px 6px;max-width:150px}
+
+    /* ---------- 方案對比 ---------- */
+    /* 對比設定的三個步驟：白底，左邊金色粗線，深藍膠囊標籤 */
+    .cstep{border:1px solid var(--line);border-radius:14px;padding:14px 16px 4px;margin-bottom:12px;background:#fff;box-shadow:inset 4px 0 0 var(--gold)}
+    .cstep .chips,.cstep .row{margin-bottom:10px}
+    .sl{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:10px}
+    .sl b{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:1px;color:var(--gold2);background:var(--navy);padding:3px 11px;border-radius:99px;margin-right:8px}
+    .sl small{font-weight:400;color:var(--mut)}
+    .csum{background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;padding:14px 18px;font-size:14px;margin-bottom:4px}
+    .csum>b{font-size:15px;color:var(--navy)}
+    .csum ul{margin:6px 0 0;padding-left:20px;line-height:1.9}
+    .cph{display:flex;align-items:baseline;gap:10px;font-weight:800;font-size:16px;color:var(--navy);letter-spacing:1px;margin:24px 0 10px;padding-left:12px;border-left:4px solid var(--gold-d)}
+    .cph small{font-weight:400;font-size:13px;color:var(--mut);letter-spacing:0}
+    table.cmp td{font-size:15px;padding:11px 14px}
+    table.cmp thead th{padding:10px 12px}
+    table.cmp thead th.sh{white-space:normal;min-width:140px;max-width:240px;line-height:1.35;font-size:13px}
+    table.cmp th.sh .ty{display:inline-block;font-size:11px;font-weight:400;background:rgba(255,255,255,.2);border-radius:99px;padding:0 9px;margin-top:4px}
+    table.cmp tbody td:first-child{background:#edf0f7!important;border-right:2px solid var(--line2)}
+    table.cmp td.df{color:var(--mut);font-size:13px}
+
+    /* ---------- 其他 ---------- */
+    .note{font-size:12.5px;color:var(--mut);margin-top:10px;line-height:1.7}
+    .foot{margin-top:14px;font-size:14px;font-weight:700;color:var(--navy);background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;padding:12px 16px}
+    /* 匯出設定框：白底虛線，屬於附屬設定 */
+    .xlbox{margin-top:14px;border:2px dashed var(--dash);background:#fff;border-radius:14px;padding:16px}
+    #xlList{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+    .adv{text-align:center;margin:4px 0 22px}
+    .adv button{border:2px dashed var(--dash);background:transparent;color:var(--mut);border-radius:99px;padding:8px 20px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:.15s}
+    .adv button:hover{color:var(--gold-d);border-color:var(--gold);background:var(--cream)}
+    footer{font-size:12px;color:var(--mut);text-align:center;padding:6px 20px 34px;line-height:2}
+    #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:10px 22px;border-radius:99px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:99;box-shadow:0 8px 24px rgba(20,26,46,.3),inset 0 0 0 1.5px rgba(232,163,61,.65);white-space:nowrap}
+    #toast.on{opacity:1;transform:translateX(-50%)}
+    @media(max-width:600px){
+      header{padding:40px 18px 92px}
+      header h1{font-size:30px;letter-spacing:1px}
+      .eyebrow{font-size:10.5px;letter-spacing:3px}
+      section{padding:18px;border-radius:18px}
+      h2{font-size:19px}
+      .sel b{font-size:25px}
+      .tile b{font-size:17px}
+      th,td{padding:8px 9px;font-size:13px}
+      table.cmp td{font-size:14px;padding:9px 10px}
+      table.cmp thead th.sh{min-width:110px}
+      .schbar>span{display:none}
+      .schbar .chips button{padding:8px 12px}
+      .itbar{flex-direction:column;gap:4px}
+      .itbar>span{padding-top:0}
+    }
+
+    /* ===== PDF 範本（畫面外渲染；直向 794×1123px，橫向 1123×794px）：與原版相同，請勿改動尺寸 ===== */
+    #pdfWrap{position:absolute;left:-10000px;top:0}
+    .pp{width:794px;height:1123px;background:#fff;color:#0f172a;display:flex;flex-direction:column;overflow:hidden;font-family:"PingFang HK","Microsoft JhengHei","Noto Sans TC","Heiti TC",sans-serif;line-height:1.4}
+    .pp.ls{width:1123px;height:794px}
+    .pp-head{height:104px;flex:none;background:#0f172a;color:#fff;padding:0 46px;display:flex;justify-content:space-between;align-items:center;gap:24px}
+    .pp-hl{flex:1;min-width:0}
+    .pp-eye{font-size:11px;letter-spacing:3px;color:#fcd34d}
+    .pp-title{font-size:24px;font-weight:700;letter-spacing:1px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .pp-date{flex:none;text-align:right;border-left:3px solid #f59e0b;padding-left:14px}
+    .pp-date small{display:block;font-size:10.5px;color:#cbd5e1}
+    .pp-date b{display:block;font-size:17px}
+    .pp-gold{height:5px;flex:none;background:#f59e0b}
+    .pp-body{flex:1;padding:18px 46px 0;overflow:hidden}
+    .pp-foot{flex:none;height:54px;margin:0 46px;border-top:1px solid #cbd5e1;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:9.5px;color:#64748b}
+    .pp-foot span:last-child{flex:none;font-weight:700;color:#0f172a}
+    .pp-cards{display:flex;gap:8px;height:80px;margin-bottom:6px}
+    .pp-cards div{flex:1;border:1px solid #e2e8f0;border-top:3px solid #0f172a;border-radius:8px;background:#f8fafc;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:0 6px}
+    .pp-cards div.hi{background:#fffbeb;border-color:#fcd34d;border-top-color:#b45309}
+    .pp-cards small{font-size:10.5px;color:#64748b}
+    .pp-cards b{font-size:14.5px;line-height:1.25;margin-top:3px}
+    .pp-cards .hi b{color:#b45309}
+    .pp-sec{height:26px;line-height:26px;margin:14px 0 8px;font-size:14.5px;font-weight:700;border-left:5px solid #f59e0b;padding-left:10px}
+    .pp-bar{height:36px;line-height:36px;margin-top:10px;background:#fef3c7;border-radius:8px;padding:0 14px;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden}
+    .pp-note{margin-top:8px;font-size:10px;color:#64748b;line-height:1.5}
+    .pp-use{display:inline-block;padding:1px 10px;border-radius:99px;font-weight:700;font-size:11px}
+    .pp-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+    .pp table{width:100%;border-collapse:collapse;font-size:11.5px;white-space:nowrap}
+    .pp table.sm{font-size:10.5px}
+    .pp thead th{position:static;height:30px;padding:0 8px;background:#0f172a;color:#fff;font-size:10.5px;font-weight:700;text-align:center;border:1px solid #fff}
+    .pp thead tr.g th{height:24px;font-size:11px}
+    .pp thead th.ga{background:#0f172a}.pp thead th.gb{background:#0f766e}.pp thead th.gc{background:#b45309}.pp thead th.gd{background:#1d4ed8}.pp thead th.gp{background:#9f1239}
+    .pp thead th.la{background:#e2e8f0;color:#0f172a}.pp thead th.lb{background:#ccfbf1;color:#0f172a}.pp thead th.lc{background:#fef3c7;color:#0f172a}.pp thead th.ld{background:#dbeafe;color:#0f172a}.pp thead th.lp{background:#ffe4e6;color:#0f172a}
+    .pp tbody tr td{height:27px;padding:0 8px;text-align:right;font-weight:400;background:#fff;color:#0f172a;border:0;border-bottom:1px solid #e2e8f0}
+    .pp table.sm thead th,.pp table.sm tbody tr td{padding:0 5px}
+    .pp tbody tr.z td{background:#f8fafc}
+    .pp tbody tr td.k{text-align:center;font-weight:700}
+    .pp tbody tr td.c{text-align:center}
+    .pp tbody tr td.l{text-align:left;max-width:200px;overflow:hidden;text-overflow:ellipsis}
+    .pp.ls tbody tr td.l{max-width:330px;font-weight:700}
+    .pp tbody tr td.b{font-weight:700}
+    .pp tbody tr td.r{font-weight:700;color:#b45309}
+    .pp tbody tr td.tp{color:#9f1239}
+    .pp tbody tr td.tt{color:#0f766e}
+    .pp tbody tr td.top{background:#fef3c7;color:#b45309;font-weight:700}
+    .pp td small{font-size:9.5px;color:#64748b;font-weight:400}
   </style>
   </head>
   <body>
-  <header><div class="hd"><div class="eye">PROPOSAL RETURN ANALYSIS</div><h1>計劃書<span>回報分析</span></h1><p>上傳建議書 PDF（繁體或簡體），自動讀取「不提取」及「提取」兩種情況，可上傳多份作方案對比。</p></div></header>
+  <header>
+    <div class="hd">
+      <div class="eyebrow">PROPOSAL RETURN ANALYSIS</div>
+      <h1>計劃書<em>回報分析</em></h1>
+      <p>上傳建議書 PDF（繁體或簡體），自動讀取「不提取」及「提取」兩種情況，可上傳多份作方案對比。</p>
+    </div>
+  </header>
   <main>
-  <section>
-    <h2><i>1</i>上傳建議書</h2>
-    <label class="drop" id="drop">📄 點此選擇或拖放建議書 PDF<small>可選多份，或分次加入</small><input type="file" id="file" accept="application/pdf" multiple></label>
-    <div class="status" id="status">尚未上傳檔案。</div>
-    <div class="row" style="margin-top:8px"><button class="btn hide" id="mpOpen">🛠 讀取不到或數字不對？手動對應欄位</button></div>
-    <div id="schBox" class="hide" style="margin-top:14px">
-      <div class="chips" id="sch"></div>
-      <div class="row"><span style="font-size:13px">方案名稱</span><input type="text" id="name" style="flex:1;min-width:200px"><button class="btn" id="schDel">移除此方案</button><button class="btn pri" id="pdf">⬇ 匯出 PDF</button><button class="btn gold" id="xl">⬇ 匯出 Excel</button></div>
-      <div id="xlBox" class="xlbox hide">
-        <div id="xlSchW">
-          <div class="sl">匯出哪些方案？<small>（可多選；多於一個時會放在同一個檔案內）</small></div>
-          <div id="xlList"></div>
-        </div>
-        <div class="sl">匯出哪些部分？<small>（點擊加入或移出）</small></div>
-        <div class="chips" id="xpS"></div>
-        <div class="sl">表格包含哪些事項？<small>（保單年度及年齡必定包含；各表格只顯示其原有而又被選中的事項。方案對比的數字跟隨「對比設定」第二步）</small></div>
-        <div class="chips" id="xpK"></div>
-        <div class="row"><button class="btn" id="xlAll">全選</button><button class="btn" id="xpSame">跟隨畫面所選事項</button><button class="btn gold" id="xlGo">⬇ 匯出</button><button class="btn" id="xlX">取消</button></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="mapSec" class="hide">
-    <h2><i>🛠</i>手動對應欄位 <small>適用於其他公司或不同版面的建議書</small></h2>
-    <div class="note" style="margin:0 0 12px">① 選擇含有逐年數字的表格 → ② 在每一欄上方選擇該欄代表甚麼（請對照建議書原文）→ ③ 按「套用」。<br>不提取：最少需要「保單年度」「已繳保費（累計）」「退保總額」。提取：最少需要「保單年度」「當年提取」或「累計提取」，以及「退保總額」（提取後）。</div>
-    <div class="row" style="margin-bottom:10px;font-size:13px"><span>表格</span><select id="mpG"></select><span>這個表格是</span><select id="mpT"><option value="base">不提取（建立新方案）</option><option value="wd">提取（加到目前選中的方案）</option></select></div>
-    <div class="tw"><table id="mpTb"></table></div>
-    <div class="status err" id="mpMsg"></div>
-    <div class="row" style="margin-top:10px"><button class="btn pri" id="mpOk">套用</button><button class="btn" id="mpX">關閉</button></div>
-  </section>
-
-  <div id="app" class="hide">
-  <div class="modebar">
-    <div class="schbar hide" id="schBar"><span>查看方案</span><div class="chips" id="sch2"></div></div>
-    <div class="tabs"><button id="mBase" class="on">不提取</button><button id="mWd">提取</button></div>
-  </div>
-
-  <section>
-    <h2><i>2</i>回報分析<span class="sn"></span> <small>拖動滑桿，或點擊下表任何一行，即可查看該年度的回報</small></h2>
-    <div class="itbar"><span>顯示事項</span><div class="chips" id="itK"></div></div>
-    <div class="sel"><b id="yr"></b><span id="ag"></span></div>
-    <input type="range" id="sl" min="0" max="0" value="0">
-    <div class="tiles" id="tiles"></div>
-    <details class="calc"><summary>計算過程（點擊展開）</summary><div id="calc"></div></details>
-    <div class="tbar">
-      <div class="seg" id="vw"><button data-v="key" class="on">重點年度</button><button data-v="all">全部年度</button></div>
-      <span class="sp"></span>
-      <button class="btn pri" id="tbCopy">複製表格</button>
-    </div>
-    <div class="tw tall"><table id="tb"><thead></thead><tbody></tbody></table></div>
-    <div class="note">在上方「顯示事項」點擊，可選擇要看哪些事項（同時影響上方的數字卡及下表的欄位）。黃色底為目前選中的年度；在「全部年度」中，左側有金色線的是重點年度。</div>
-    <details class="kset"><summary>⚙ 設定重點年度（「不提取」與「提取」各自設定，互不影響）</summary>
-      <div class="row msr" id="msRB"><span class="tag b">不提取</span><span>重點保單年度</span><input type="text" id="msB" value="5,10,15,20,25,30,40,50,60,70,80,90,100"></div>
-      <div class="row msr" id="msRW"><span class="tag w">提取</span><span>重點保單年度</span><input type="text" id="msW" value="5,10,15,20,25,30,40,50,60,70,80,90,100"></div>
-      <div class="note">以逗號分隔。匯出 Excel 時，摘要的「不提取」部分使用重點年度，「提取」部分則先逐年列出首 10 個保單年度，其後按提取用途的時段顯示（同樣附回報分析）。匯出 PDF 時，「不提取」及「提取」均使用各自的重點年度。</div>
-    </details>
-  </section>
-
-  <section id="planSec" class="hide">
-    <h2><i>3</i>提取用途規劃摘要<span class="sn"></span></h2>
-    <div class="tw"><table id="pt"><thead><tr><th>年齡</th><th>保單年度</th><th>每年提取</th><th>提取年數</th><th>合共提取</th><th>提取後帳戶金額</th><th>用途</th><th>備註（可不填）</th><th></th></tr></thead><tbody></tbody></table></div>
-    <div class="foot" id="pNote"></div>
-    <div class="row" style="margin-top:12px"><button class="btn pri" id="pCopy">複製摘要</button><button class="btn" id="pAuto">重設時段</button></div>
-    <div class="note">時段及金額自動跟隨建議書的提取安排，只需選擇用途。如想把一個時段分成不同用途，按「分拆」。<br>「提取後帳戶金額」為該時段最後一次提取的保單年度終結時，建議書所示的提取後退保金額（包含非保證金額）。</div>
-  </section>
-
-  <section id="cmpSec" class="hide">
-    <h2><i>4</i>方案對比 <small>每個方案一欄，左右對照</small></h2>
-    <details class="kset" open style="margin:0 0 14px"><summary>⚙ 對比設定（設定好後可收起）</summary>
-      <div class="step"><div class="sl"><b>第一步</b>比較哪些方案？<small>（點擊加入或移出，最少兩個）</small></div><div class="chips" id="cpv"></div></div>
-      <div class="step"><div class="sl"><b>第二步</b>比較甚麼數字？<small>（可多選）</small></div><div class="chips" id="cpk"></div></div>
-      <div class="step" style="margin-bottom:0"><div class="sl"><b>第三步</b>看哪些時間點？</div>
-        <div class="row">
-          <div class="seg" id="cpb"><button data-v="y" class="on">同一保單年度</button><button data-v="a">同一年齡</button></div>
-          <div class="seg" id="cpr"><button data-v="pick" class="on">自訂</button><button data-v="5">每 5 年</button><button data-v="10">每 10 年</button><button data-v="all">每一年</button></div>
-          <input type="text" id="cpp" value="10,20,30,40,50" style="flex:1;min-width:160px">
+    <section>
+      <div class="chead"><span class="num">1</span><h2>上傳建議書<i>UPLOAD</i></h2></div>
+      <label class="drop" id="drop">📄 點此選擇或拖放建議書 PDF<small>可選多份，或分次加入</small><input type="file" id="file" accept="application/pdf" multiple></label>
+      <div class="status" id="status">尚未上傳檔案。</div>
+      <div class="row" style="margin-top:8px"><button class="btn hide" id="mpOpen">🛠 讀取不到或數字不對？手動對應欄位</button></div>
+      <div id="schBox" class="hide" style="margin-top:16px">
+        <div class="chips" id="sch"></div>
+        <div class="row"><span style="font-size:13px;color:var(--mut)">方案名稱</span><input type="text" id="name" style="flex:1;min-width:200px"><button class="btn" id="schDel">移除此方案</button><button class="btn pri" id="pdf">⬇ 匯出 PDF</button><button class="btn pri" id="xl">⬇ 匯出 Excel</button></div>
+        <!-- 匯出設定：按「匯出 PDF／Excel」才顯示 -->
+        <div id="xlBox" class="xlbox hide">
+          <div id="xlSchW">
+            <div class="sl"><b>方案</b>匯出哪些方案？<small>（可多選；多於一個時會放在同一個檔案內）</small></div>
+            <div id="xlList"></div>
+          </div>
+          <div class="sl"><b>部分</b>匯出哪些部分？<small>（點擊加入或移出）</small></div>
+          <div class="chips" id="xpS"></div>
+          <div class="sl"><b>事項</b>表格包含哪些事項？<small>（保單年度及年齡必定包含；各表格只顯示其原有而又被選中的事項。方案對比的數字跟隨「對比設定」第二步）</small></div>
+          <div class="chips" id="xpK"></div>
+          <div class="row"><button class="btn" id="xlAll">全選</button><button class="btn" id="xpSame">跟隨畫面所選事項</button><button class="btn gold" id="xlGo">⬇ 匯出</button><button class="btn" id="xlX">取消</button></div>
         </div>
       </div>
-    </details>
-    <div class="row" style="margin-bottom:12px;font-size:13px">
-      <span>顯示方式</span>
-      <div class="seg" id="cpl"><button data-v="m" class="on">每個數字一張表</button><button data-v="p">每個時間點一張表</button></div>
-      <span style="flex:1"></span>
-      <button class="btn pri" id="cpCopy">複製對比</button>
-    </div>
-    <div id="cpOut"></div>
-    <div class="note">★ 及金色底為各方案中的最高值。只比較兩個方案時，最右一欄顯示兩者相差。<br>「每個數字一張表」適合看每個方案隨時間的變化；「每個時間點一張表」適合集中看某一年各方案的全部數字。</div>
-  </section>
+    </section>
 
-  <div class="adv"><button id="scT"></button></div>
-  <section id="scSec" class="hide">
-    <h2><i>5</i>悲觀／樂觀情景<span class="sn"></span> <small>跟隨上方「不提取／提取」模式；「建議書數字」按建議書情景頁面有列出的年份顯示</small></h2>
-    <div class="row" style="margin-bottom:10px;font-size:13px">
-      <span>數據來源</span><div class="seg" id="scS"><button data-v="pdf">建議書數字</button><button data-v="est">自行估算</button></div>
-      <span class="row" id="scEst">悲觀：非保證金額 × <input type="number" id="scP" value="70" min="0" max="100" style="width:72px">%　樂觀：非保證金額 × <input type="number" id="scO" value="130" min="100" max="300" style="width:72px">%</span>
-      <button class="btn pri" id="scCopy">複製情景</button>
-    </div>
-    <div class="tw"><table id="sct"><thead></thead><tbody></tbody></table></div>
-    <div class="note" id="scNote"></div>
-  </section>
-  </div>
+    <section id="mapSec" class="hide">
+      <div class="chead"><span class="num">🛠</span><h2>手動對應欄位<i>MANUAL MAPPING</i></h2></div>
+      <p class="lead">適用於其他公司或不同版面的建議書。① 選擇含有逐年數字的表格 → ② 在每一欄上方選擇該欄代表甚麼（請對照建議書原文）→ ③ 按「套用」。<br>不提取：最少需要「保單年度」「已繳保費（累計）」「退保總額」。提取：最少需要「保單年度」「當年提取」或「累計提取」，以及「退保總額」（提取後）。</p>
+      <div class="row" style="margin-bottom:12px;font-size:13px"><span>表格</span><select id="mpG"></select><span>這個表格是</span><select id="mpT"><option value="base">不提取（建立新方案）</option><option value="wd">提取（加到目前選中的方案）</option></select></div>
+      <div class="tw"><table id="mpTb"></table></div>
+      <div class="status err" id="mpMsg"></div>
+      <div class="row" style="margin-top:12px"><button class="btn gold" id="mpOk">套用</button><button class="btn" id="mpX">關閉</button></div>
+    </section>
 
-  <section><details><summary style="cursor:pointer;font-size:13px;color:var(--mut)">解析診斷（讀取有問題時請截圖這部分）</summary><div class="status" id="diag">—</div></details></section>
+    <div id="app" class="hide">
+      <!-- 置頂導覽：上面一列切換方案（多於一個方案時顯示），下面一列切換「不提取／提取」 -->
+      <div class="modebar">
+        <div class="schbar hide" id="schBar"><span>查看方案</span><div class="chips" id="sch2"></div></div>
+        <div class="tabs"><button id="mBase" class="on">不提取</button><button id="mWd">提取</button></div>
+      </div>
+
+      <section>
+        <div class="chead"><span class="num">2</span><h2>回報分析<i>RETURN ANALYSIS</i><span class="sn"></span></h2></div>
+        <p class="lead">拖動滑桿，或點擊下表任何一行，即可查看該年度的回報。</p>
+        <div class="itbar"><span>顯示事項</span><div class="chips" id="itK"></div></div>
+        <div class="sel"><b id="yr"></b><span id="ag"></span></div>
+        <input type="range" id="sl" min="0" max="0" value="0">
+        <div class="tiles" id="tiles"></div>
+        <details class="calc"><summary>計算過程（點擊展開）</summary><div id="calc"></div></details>
+        <div class="th-bar">
+          <b>逐年數字<i>YEARLY FIGURES</i></b>
+          <div class="seg" id="vw"><button data-v="key" class="on">重點年度</button><button data-v="all">全部年度</button></div>
+          <button class="btn" id="tbCopy">複製表格</button>
+        </div>
+        <div class="tw tall"><table id="tb"><thead></thead><tbody></tbody></table></div>
+        <div class="note">在上方「顯示事項」點擊，可選擇要看哪些事項（同時影響上方的數字卡及下表的欄位）。金色底為目前選中的年度；在「全部年度」中，左側有金色線的是重點年度。</div>
+        <details class="kset"><summary>⚙ 設定重點年度（「不提取」與「提取」各自設定，互不影響）</summary>
+          <div class="row msr" id="msRB"><span class="tag b">不提取</span><span>重點保單年度</span><input type="text" id="msB" value="5,10,15,20,25,30,40,50,60,70,80,90,100"></div>
+          <div class="row msr" id="msRW"><span class="tag w">提取</span><span>重點保單年度</span><input type="text" id="msW" value="5,10,15,20,25,30,40,50,60,70,80,90,100"></div>
+          <div class="note">以逗號分隔。匯出 Excel 時，摘要的「不提取」部分使用重點年度，「提取」部分則先逐年列出首 10 個保單年度，其後按提取用途的時段顯示（同樣附回報分析）。匯出 PDF 時，「不提取」及「提取」均使用各自的重點年度。</div>
+        </details>
+      </section>
+
+      <section id="planSec" class="hide">
+        <div class="chead"><span class="num">3</span><h2>提取用途規劃摘要<i>WITHDRAWAL PLAN</i><span class="sn"></span></h2></div>
+        <div class="tw"><table id="pt"><thead><tr><th>年齡</th><th>保單年度</th><th>每年提取</th><th>提取年數</th><th>合共提取</th><th>提取後帳戶金額</th><th>用途</th><th>備註（可不填）</th><th></th></tr></thead><tbody></tbody></table></div>
+        <div class="foot" id="pNote"></div>
+        <div class="row" style="margin-top:14px"><button class="btn gold" id="pCopy">複製摘要</button><button class="btn" id="pAuto">重設時段</button></div>
+        <div class="note">時段及金額自動跟隨建議書的提取安排，只需選擇用途。如想把一個時段分成不同用途，按「分拆」。<br>「提取後帳戶金額」為該時段最後一次提取的保單年度終結時，建議書所示的提取後退保金額（包含非保證金額）。</div>
+      </section>
+
+      <section id="cmpSec" class="hide">
+        <div class="chead"><span class="num">4</span><h2>方案對比<i>COMPARISON</i></h2><button class="btn" id="cpCopy">複製對比</button></div>
+        <p class="lead">每個方案一欄，左右對照。</p>
+        <details class="kset" open style="margin:0 0 16px"><summary>⚙ 對比設定（設定好後可收起）</summary>
+          <div class="cstep"><div class="sl"><b>第一步</b>比較哪些方案？<small>（點擊加入或移出，最少兩個）</small></div><div class="chips" id="cpv"></div></div>
+          <div class="cstep"><div class="sl"><b>第二步</b>比較甚麼數字？<small>（可多選）</small></div><div class="chips" id="cpk"></div></div>
+          <div class="cstep" style="margin-bottom:0"><div class="sl"><b>第三步</b>看哪些時間點？</div>
+            <div class="row">
+              <div class="seg" id="cpb"><button data-v="y" class="on">同一保單年度</button><button data-v="a">同一年齡</button></div>
+              <div class="seg" id="cpr"><button data-v="pick" class="on">自訂</button><button data-v="5">每 5 年</button><button data-v="10">每 10 年</button><button data-v="all">每一年</button></div>
+              <input type="text" id="cpp" value="10,20,30,40,50" style="flex:1;min-width:160px">
+            </div>
+          </div>
+        </details>
+        <div class="row" style="margin-bottom:12px;font-size:13px">
+          <span>顯示方式</span>
+          <div class="seg" id="cpl"><button data-v="m" class="on">每個數字一張表</button><button data-v="p">每個時間點一張表</button></div>
+        </div>
+        <div id="cpOut"></div>
+        <div class="note">★ 及金色底為各方案中的最高值。只比較兩個方案時，最右一欄顯示兩者相差。<br>「每個數字一張表」適合看每個方案隨時間的變化；「每個時間點一張表」適合集中看某一年各方案的全部數字。</div>
+      </section>
+
+      <div class="adv"><button id="scT"></button></div>
+      <section id="scSec" class="hide">
+        <div class="chead"><span class="num">5</span><h2>悲觀／樂觀情景<i>SCENARIOS</i><span class="sn"></span></h2><button class="btn" id="scCopy">複製情景</button></div>
+        <p class="lead">跟隨上方「不提取／提取」模式；「建議書數字」按建議書情景頁面有列出的年份顯示。</p>
+        <div class="row" style="margin-bottom:12px;font-size:13px">
+          <span>數據來源</span><div class="seg" id="scS"><button data-v="pdf">建議書數字</button><button data-v="est">自行估算</button></div>
+          <span class="row" id="scEst">悲觀：非保證金額 × <input type="number" id="scP" value="70" min="0" max="100" style="width:76px">%　樂觀：非保證金額 × <input type="number" id="scO" value="130" min="100" max="300" style="width:76px">%</span>
+        </div>
+        <div class="tw"><table id="sct"><thead></thead><tbody></tbody></table></div>
+        <div class="note" id="scNote"></div>
+      </section>
+    </div>
+
+    <section><details><summary style="font-size:13px;font-weight:500;color:var(--mut)">解析診斷（讀取有問題時請截圖這部分）</summary><div class="status" id="diag">—</div></details></section>
   </main>
+  <footer>本工具只供參考。非保證金額按建議書現時假設計算，實際金額可能較高或較低，一切以保單契約及建議書為準。</footer>
   <div id="pdfWrap"></div>
   <div id="toast"></div>
+
+  <script>
+  /* ===== 方案導覽列的深藍色滑塊：獨立運作，不需改動下方的主程式 ===== */
+  /* 主程式每次重繪方案按鈕後，這裡自動把滑塊放回導覽列，並滑到目前方案的按鈕上面（顯示方案名稱，白字） */
+  (function(){
+    const nav=document.getElementById('sch2'),ind=document.createElement('div');
+    ind.className='ind';
+    function move(){
+      const c=nav.querySelector('button.on');
+      if(!c){ind.classList.remove('vis');return;}
+      if(ind.parentNode!==nav)nav.appendChild(ind);
+      /* 首次顯示時直接定位（不由左邊滑過來），之後才有滑動效果 */
+      const first=!ind.classList.contains('vis');
+      if(first)ind.style.transition='none';
+      void ind.offsetWidth;   /* 先讓瀏覽器記住原來的位置，之後的移動才會有動畫 */
+      ind.textContent=c.textContent;
+      ind.style.width=c.offsetWidth+'px';
+      ind.style.height=c.offsetHeight+'px';
+      ind.style.lineHeight=c.offsetHeight+'px';
+      ind.style.transform='translate('+c.offsetLeft+'px,'+c.offsetTop+'px)';
+      if(first){void ind.offsetWidth;ind.style.transition='';ind.classList.add('vis');}
+    }
+    /* 按鈕被重繪（滑塊被移走）時重新定位；滑塊仍在導覽列內代表是自己放回去的，不用處理 */
+    new MutationObserver(function(){if(ind.parentNode!==nav)move();}).observe(nav,{childList:true});
+    /* 視窗大小或方向改變時，重新對齊滑塊 */
+    window.addEventListener('resize',function(){if(ind.parentNode===nav)move();});
+  })();
+  </script>
 
   <script>
   pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
@@ -1388,133 +1491,134 @@
   };
   renderScn();
   </script>
+
+  <script>
+  /* ===== 語言切換（繁體／简体）：獨立附加，不改動原有程式 ===== */
+  (function(){
+    /* 先換常用詞，再逐字轉換 */
+    const PH=[['匯出','导出'],['滙出','导出'],['檔案','文件'],['甚麼','什么'],['自訂','自定义'],['相片','照片']];
+    const T2S={};
+    ('計计 劃划 書书 報报 傳传 議议 體体 簡简 動动 讀读 種种 況况 對对 選选 擇择 檔档 數数 應应 欄栏 匯汇 滙汇 稱称 項项 個个 於于 會会 內内 點点 擊击 與与 顯显 單单 齡龄 為为 設设 這这 說说 適适 圖图 貨货 幣币 觀观 樂乐 舉举 詳详 細细 後后 發发 還还 額额 賠赔 償偿 現现 歲岁 當当 換换 複复 製制 見见 屬属 總总 兩两 張张 並并 標标 題题 頁页 開开 記记 處处 認认 負负 號号 檢检 測测 偵侦 組组 連连 遞递 許许 資资 價价 證证 預预 繳缴 費费 桿杆 該该 過过 黃黄 側侧 線线 響响 時时 樣样 規规 帳账 戶户 備备 註注 隨随 終终 結结 較较 麼么 間间 訂订 變变 進进 階阶 隱隐 據据 來来 診诊 斷断 問问 請请 創创 業业 實实 際际 約约 準准 沒没 掃扫 電电 頭头 務务 錯错 誤误 無无 輸输 餘余 學学 幾几 範范 圍围 儲储 險险 維维 從从 萬万 財财 長长 續续 載载 網网 絡络 試试 畫画 關关 閉闭 則则 確确 覽览 頂顶 橫横 寫写 機机 腦脑 敗败 構构 損损 鍵键 視视 積积 歸归 遠远 煥焕 紅红 '+
+     '壽寿 豐丰 環环 寶宝 愛爱 憂忧 龍龙 躍跃 國国 亞亚 聯联 華华 銀银 譽誉 鑽钻 榮荣 駿骏 禮礼 馬马 東东 風风 雲云 揚扬 領领 啟启 悅悦 貴贵 優优 穩稳 紀纪 樹树 滿满 飛飞 騰腾 護护 衛卫 鴻鸿 運运 達达 產产 權权 區区 級级 類类 經经 濟济 門门 醫医 療疗 養养 親亲 質质 靈灵 獲获 給给 億亿 圓圆 條条 參参 責责 顧顾 團团 專专 邊边 補补 蓋盖 別别 導导 讓让 將将 買买 賣卖 層层 塊块 歷历 簽签 職职 員员 師师 兒儿 孫孙')
+      .split(' ').forEach(function(q){if(q.length===2)T2S[q[0]]=q[1];});
+
+    let lang='t';
+    try{lang=localStorage.getItem('pra_lang')==='s'?'s':'t';}catch(e){}
+    const conv=function(s){
+      PH.forEach(function(q){if(s.indexOf(q[0])>=0)s=s.split(q[0]).join(q[1]);});
+      return s.replace(/[\u4e00-\u9fff]/g,function(c){return T2S[c]||c;});
+    };
+    const L=function(s){return lang==='s'&&typeof s==='string'&&s?conv(s):s;};
+
+    /* ---------- 畫面文字 ---------- */
+    const rec=new WeakMap();   /* 文字節點 → {src 原文, out 轉換後} */
+    const skip=function(n){const p=n.parentElement;return !p||p.closest('script,style,[data-nolang]');};
+    function one(n){
+      if(skip(n))return;
+      const r=rec.get(n),v=n.nodeValue;
+      if(r&&v===r.out)return;
+      const out=conv(v);rec.set(n,{src:v,out:out});
+      if(out!==v)n.nodeValue=out;
+    }
+    function each(root,fn){
+      if(root.nodeType===3){fn(root);return;}
+      if(root.nodeType!==1)return;
+      const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),a=[];let n;
+      while((n=w.nextNode()))a.push(n);
+      a.forEach(fn);
+    }
+    const AT=['placeholder','title'];
+    function attr1(el){AT.forEach(function(a){const v=el.getAttribute(a);if(v){const c=conv(v);if(c!==v)el.setAttribute(a,c);}});}
+    function attrs(root){if(root.nodeType!==1)return;attr1(root);root.querySelectorAll('[placeholder],[title]').forEach(attr1);}
+
+    const T0=document.title;
+    let box=null;
+    function apply(){
+      document.documentElement.lang=lang==='s'?'zh-Hans':'zh-HK';
+      if(box)[].forEach.call(box.children,function(b){b.classList.toggle('on',b.dataset.l===lang);});
+      if(lang==='s'){
+        document.title=conv(T0);
+        each(document.body,one);attrs(document.body);
+      }else{
+        document.title=T0;
+        each(document.body,function(n){const r=rec.get(n);if(r){if(n.nodeValue===r.out&&r.src!==r.out)n.nodeValue=r.src;rec.delete(n);}});
+        try{if(typeof render==='function')render();if(typeof renderScn==='function')renderScn();}catch(e){}
+      }
+    }
+    new MutationObserver(function(ms){
+      if(lang!=='s')return;
+      ms.forEach(function(m){
+        if(m.type==='characterData')one(m.target);
+        else if(m.type==='attributes')attr1(m.target);
+        else m.addedNodes.forEach(function(n){each(n,one);attrs(n);});
+      });
+    }).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:AT});
+
+    /* ---------- 語言按鈕 ---------- */
+    const st=document.createElement('style');
+    st.textContent='.lang{position:absolute;right:0;top:-32px;display:inline-flex;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px;z-index:2}'+
+      '.lang button{border:0;background:transparent;color:#cbd5e1;padding:4px 14px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}'+
+      '.lang button.on{background:#f59e0b;color:#0f172a}';
+    document.head.appendChild(st);
+    box=document.createElement('div');box.className='lang';box.setAttribute('data-nolang','1');
+    box.innerHTML='<button data-l="t">繁體</button><button data-l="s">简体</button>';
+    (document.querySelector('header .hd')||document.body).appendChild(box);
+    box.addEventListener('click',function(e){
+      const l=e.target.dataset&&e.target.dataset.l;if(!l||l===lang)return;
+      lang=l;try{localStorage.setItem('pra_lang',l);}catch(err){}
+      apply();
+    });
+
+    /* ---------- 提示視窗 ---------- */
+    ['alert','confirm'].forEach(function(k){const f=window[k].bind(window);window[k]=function(m){return f(L(m));};});
+    (function(){const f=window.prompt.bind(window);window.prompt=function(m,d){return f(L(m),d);};})();
+
+    /* ---------- 複製內容 ---------- */
+    if(typeof window.clip==='function'){const c0=window.clip;window.clip=function(t,h){return c0(L(t),h?L(h):h);};}
+
+    /* ---------- 檔案名稱（Excel／PDF 下載及分享） ---------- */
+    document.addEventListener('click',function(e){const a=e.target;if(a&&a.tagName==='A'&&a.download)a.download=L(a.download);},true);
+    if(typeof window.deliver==='function'){const d0=window.deliver;window.deliver=function(b,n,t){return d0(b,L(n),t);};}
+
+    /* ---------- Excel：寫出檔案前把分頁名稱、儲存格文字及頁尾轉換 ---------- */
+    if(window.ExcelJS&&ExcelJS.Workbook){
+      const WB0=ExcelJS.Workbook;
+      ExcelJS.Workbook=function(){
+        const wb=new WB0(),x=wb.xlsx,w0=x.writeBuffer.bind(x);
+        x.writeBuffer=function(o){
+          if(lang==='s')wb.eachSheet(function(ws){
+            try{const n=conv(ws.name);if(n!==ws.name)ws.name=n;}catch(e){}
+            try{if(ws.headerFooter&&ws.headerFooter.oddFooter)ws.headerFooter.oddFooter=conv(ws.headerFooter.oddFooter);}catch(e){}
+            ws.eachRow(function(row){row.eachCell(function(c){
+              if(typeof c.value==='string'){const v=conv(c.value);if(v!==c.value)c.value=v;}
+            });});
+          });
+          return w0(o);
+        };
+        return wb;
+      };
+    }
+
+    /* ---------- PDF：轉成圖片前先把該頁文字轉換 ---------- */
+    if(typeof window.pdfOut==='function'){
+      const p0=window.pdfOut;
+      window.pdfOut=function(list){
+        if(window.html2canvas&&!window.html2canvas._lg){
+          const h0=window.html2canvas;
+          const h=function(el,o){
+            if(lang==='s')each(el,function(n){const v=conv(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;});
+            return h0(el,o);
+          };
+          h._lg=1;window.html2canvas=h;
+        }
+        return Promise.resolve(p0(list)).finally(function(){
+          const b=document.getElementById('pdf');if(b)b.textContent='⬇ 匯出 PDF';
+        });
+      };
+    }
+
+    apply();
+  })();
+  </script>
   </body>
   </html>
-<script>
-/* ===== 語言切換（繁體／简体）：獨立附加，不改動原有程式 ===== */
-(function(){
-  /* 先換常用詞，再逐字轉換 */
-  const PH=[['匯出','导出'],['滙出','导出'],['檔案','文件'],['甚麼','什么'],['自訂','自定义'],['相片','照片']];
-  const T2S={};
-  ('計计 劃划 書书 報报 傳传 議议 體体 簡简 動动 讀读 種种 況况 對对 選选 擇择 檔档 數数 應应 欄栏 匯汇 滙汇 稱称 項项 個个 於于 會会 內内 點点 擊击 與与 顯显 單单 齡龄 為为 設设 這这 說说 適适 圖图 貨货 幣币 觀观 樂乐 舉举 詳详 細细 後后 發发 還还 額额 賠赔 償偿 現现 歲岁 當当 換换 複复 製制 見见 屬属 總总 兩两 張张 並并 標标 題题 頁页 開开 記记 處处 認认 負负 號号 檢检 測测 偵侦 組组 連连 遞递 許许 資资 價价 證证 預预 繳缴 費费 桿杆 該该 過过 黃黄 側侧 線线 響响 時时 樣样 規规 帳账 戶户 備备 註注 隨随 終终 結结 較较 麼么 間间 訂订 變变 進进 階阶 隱隐 據据 來来 診诊 斷断 問问 請请 創创 業业 實实 際际 約约 準准 沒没 掃扫 電电 頭头 務务 錯错 誤误 無无 輸输 餘余 學学 幾几 範范 圍围 儲储 險险 維维 從从 萬万 財财 長长 續续 載载 網网 絡络 試试 畫画 關关 閉闭 則则 確确 覽览 頂顶 橫横 寫写 機机 腦脑 敗败 構构 損损 鍵键 視视 積积 歸归 遠远 煥焕 紅红 '+
-   '壽寿 豐丰 環环 寶宝 愛爱 憂忧 龍龙 躍跃 國国 亞亚 聯联 華华 銀银 譽誉 鑽钻 榮荣 駿骏 禮礼 馬马 東东 風风 雲云 揚扬 領领 啟启 悅悦 貴贵 優优 穩稳 紀纪 樹树 滿满 飛飞 騰腾 護护 衛卫 鴻鸿 運运 達达 產产 權权 區区 級级 類类 經经 濟济 門门 醫医 療疗 養养 親亲 質质 靈灵 獲获 給给 億亿 圓圆 條条 參参 責责 顧顾 團团 專专 邊边 補补 蓋盖 別别 導导 讓让 將将 買买 賣卖 層层 塊块 歷历 簽签 職职 員员 師师 兒儿 孫孙')
-    .split(' ').forEach(function(q){if(q.length===2)T2S[q[0]]=q[1];});
-
-  let lang='t';
-  try{lang=localStorage.getItem('pra_lang')==='s'?'s':'t';}catch(e){}
-  const conv=function(s){
-    PH.forEach(function(q){if(s.indexOf(q[0])>=0)s=s.split(q[0]).join(q[1]);});
-    return s.replace(/[\u4e00-\u9fff]/g,function(c){return T2S[c]||c;});
-  };
-  const L=function(s){return lang==='s'&&typeof s==='string'&&s?conv(s):s;};
-
-  /* ---------- 畫面文字 ---------- */
-  const rec=new WeakMap();   /* 文字節點 → {src 原文, out 轉換後} */
-  const skip=function(n){const p=n.parentElement;return !p||p.closest('script,style,[data-nolang]');};
-  function one(n){
-    if(skip(n))return;
-    const r=rec.get(n),v=n.nodeValue;
-    if(r&&v===r.out)return;
-    const out=conv(v);rec.set(n,{src:v,out:out});
-    if(out!==v)n.nodeValue=out;
-  }
-  function each(root,fn){
-    if(root.nodeType===3){fn(root);return;}
-    if(root.nodeType!==1)return;
-    const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),a=[];let n;
-    while((n=w.nextNode()))a.push(n);
-    a.forEach(fn);
-  }
-  const AT=['placeholder','title'];
-  function attr1(el){AT.forEach(function(a){const v=el.getAttribute(a);if(v){const c=conv(v);if(c!==v)el.setAttribute(a,c);}});}
-  function attrs(root){if(root.nodeType!==1)return;attr1(root);root.querySelectorAll('[placeholder],[title]').forEach(attr1);}
-
-  const T0=document.title;
-  let box=null;
-  function apply(){
-    document.documentElement.lang=lang==='s'?'zh-Hans':'zh-HK';
-    if(box)[].forEach.call(box.children,function(b){b.classList.toggle('on',b.dataset.l===lang);});
-    if(lang==='s'){
-      document.title=conv(T0);
-      each(document.body,one);attrs(document.body);
-    }else{
-      document.title=T0;
-      each(document.body,function(n){const r=rec.get(n);if(r){if(n.nodeValue===r.out&&r.src!==r.out)n.nodeValue=r.src;rec.delete(n);}});
-      try{if(typeof render==='function')render();if(typeof renderScn==='function')renderScn();}catch(e){}
-    }
-  }
-  new MutationObserver(function(ms){
-    if(lang!=='s')return;
-    ms.forEach(function(m){
-      if(m.type==='characterData')one(m.target);
-      else if(m.type==='attributes')attr1(m.target);
-      else m.addedNodes.forEach(function(n){each(n,one);attrs(n);});
-    });
-  }).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:AT});
-
-  /* ---------- 語言按鈕 ---------- */
-  const st=document.createElement('style');
-  st.textContent='.lang{position:absolute;right:0;top:-32px;display:inline-flex;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px;z-index:2}'+
-    '.lang button{border:0;background:transparent;color:#cbd5e1;padding:4px 14px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}'+
-    '.lang button.on{background:#f59e0b;color:#0f172a}';
-  document.head.appendChild(st);
-  box=document.createElement('div');box.className='lang';box.setAttribute('data-nolang','1');
-  box.innerHTML='<button data-l="t">繁體</button><button data-l="s">简体</button>';
-  (document.querySelector('header .hd')||document.body).appendChild(box);
-  box.addEventListener('click',function(e){
-    const l=e.target.dataset&&e.target.dataset.l;if(!l||l===lang)return;
-    lang=l;try{localStorage.setItem('pra_lang',l);}catch(err){}
-    apply();
-  });
-
-  /* ---------- 提示視窗 ---------- */
-  ['alert','confirm'].forEach(function(k){const f=window[k].bind(window);window[k]=function(m){return f(L(m));};});
-  (function(){const f=window.prompt.bind(window);window.prompt=function(m,d){return f(L(m),d);};})();
-
-  /* ---------- 複製內容 ---------- */
-  if(typeof window.clip==='function'){const c0=window.clip;window.clip=function(t,h){return c0(L(t),h?L(h):h);};}
-
-  /* ---------- 檔案名稱（Excel／PDF 下載及分享） ---------- */
-  document.addEventListener('click',function(e){const a=e.target;if(a&&a.tagName==='A'&&a.download)a.download=L(a.download);},true);
-  if(typeof window.deliver==='function'){const d0=window.deliver;window.deliver=function(b,n,t){return d0(b,L(n),t);};}
-
-  /* ---------- Excel：寫出檔案前把分頁名稱、儲存格文字及頁尾轉換 ---------- */
-  if(window.ExcelJS&&ExcelJS.Workbook){
-    const WB0=ExcelJS.Workbook;
-    ExcelJS.Workbook=function(){
-      const wb=new WB0(),x=wb.xlsx,w0=x.writeBuffer.bind(x);
-      x.writeBuffer=function(o){
-        if(lang==='s')wb.eachSheet(function(ws){
-          try{const n=conv(ws.name);if(n!==ws.name)ws.name=n;}catch(e){}
-          try{if(ws.headerFooter&&ws.headerFooter.oddFooter)ws.headerFooter.oddFooter=conv(ws.headerFooter.oddFooter);}catch(e){}
-          ws.eachRow(function(row){row.eachCell(function(c){
-            if(typeof c.value==='string'){const v=conv(c.value);if(v!==c.value)c.value=v;}
-          });});
-        });
-        return w0(o);
-      };
-      return wb;
-    };
-  }
-
-  /* ---------- PDF：轉成圖片前先把該頁文字轉換 ---------- */
-  if(typeof window.pdfOut==='function'){
-    const p0=window.pdfOut;
-    window.pdfOut=function(list){
-      if(window.html2canvas&&!window.html2canvas._lg){
-        const h0=window.html2canvas;
-        const h=function(el,o){
-          if(lang==='s')each(el,function(n){const v=conv(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;});
-          return h0(el,o);
-        };
-        h._lg=1;window.html2canvas=h;
-      }
-      return Promise.resolve(p0(list)).finally(function(){
-        const b=document.getElementById('pdf');if(b)b.textContent='⬇ 匯出 PDF';
-      });
-    };
-  }
-
-  apply();
-})();
-</script>
