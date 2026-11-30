@@ -1,3 +1,7 @@
+id: proposal-return-analysis
+name: 計劃書回報分析（修正版）
+type: html
+content: |-
   <!DOCTYPE html>
   <html lang="zh-HK">
   <head>
@@ -31,7 +35,7 @@
     main{padding:0 16px 20px;margin-top:-64px;position:relative;z-index:2}
 
     /* ---------- 卡片 ---------- */
-    section{background:#fff;border-radius:22px;border:1px solid #e6e9f2;box-shadow:0 1px 2px rgba(20,26,46,.04),0 12px 32px rgba(20,26,46,.08);padding:28px;margin-bottom:22px;scroll-margin-top:80px}
+    section{background:#fff;border-radius:22px;border:1px solid #e6e9f2;box-shadow:0 1px 2px rgba(20,26,46,.04),0 12px 32px rgba(20,26,46,.08);padding:28px;margin-bottom:22px;scroll-margin-top:124px}
 
     /* ---------- 標題 ---------- */
     /* 大標題：下方分隔線左端有一段金色粗線；左邊金色方塊；右邊英文副題 */
@@ -45,7 +49,7 @@
     .num{background:linear-gradient(145deg,#eeae48,#b9742a);color:#fff;width:36px;height:36px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;flex-shrink:0;box-shadow:0 6px 14px rgba(196,127,34,.35)}
     .lead{font-size:13px;color:var(--mut);margin:-6px 0 16px;line-height:1.7}
     /* 小標題：金色直條＋粗體中文＋疏字距英文副題 */
-    .th-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:26px 0 12px;padding-top:20px;border-top:2px dashed var(--dash)}
+    .th-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:26px 0 12px;padding-top:20px;border-top:2px dashed var(--dash);scroll-margin-top:110px}
     .th-bar b{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-size:16px;font-weight:800;color:var(--navy);letter-spacing:1px;margin-right:auto}
     .th-bar b::before{content:"";width:4px;height:17px;border-radius:2px;background:linear-gradient(#eeae48,#c47f22)}
 
@@ -92,32 +96,47 @@
     .seg button.on{background:var(--navy);color:#fff;box-shadow:0 2px 6px rgba(20,26,46,.25)}
     .seg button:disabled{opacity:.4;cursor:not-allowed}
 
-    /* ---------- 置頂導覽：一層；左邊切換方案，右邊小切換「不提取／提取」 ---------- */
-    .modebar{position:-webkit-sticky;position:sticky;top:0;z-index:30;margin-bottom:22px;display:flex;align-items:center;gap:8px;padding:6px;background:#eceff6;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 22px rgba(20,26,46,.14);transition:opacity .25s,transform .25s}
-    /* 捲動到「方案對比」時隱藏（對比有自己的方案選擇） */
-    .modebar.off{opacity:0;transform:translateY(-12px);pointer-events:none}
-    .schbar{display:flex;align-items:center;gap:4px;flex:1;min-width:0}
+    /* ---------- 置頂導覽：第一行「不提取／提取」＋快速跳轉；第二行切換方案（多於一個方案時顯示） ---------- */
+    .modebar{position:-webkit-sticky;position:sticky;top:0;z-index:30;margin-bottom:22px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px;background:#eceff6;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 22px rgba(20,26,46,.14)}
+    /* 捲動到「方案對比」時，方案及模式切換變淡（對比有自己的方案選擇），快速跳轉仍可使用 */
+    .modebar.incmp .tabs,.modebar.incmp .schbar{opacity:.35;pointer-events:none}
+    .tabs,.schbar{transition:opacity .25s}
+    /* 快速跳轉 */
+    .jump{flex:1;min-width:0;display:flex;align-items:center;gap:2px;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+    .jump::-webkit-scrollbar{display:none}
+    .jump button{flex:none;display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;padding:7px 11px;border-radius:8px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer;font-family:inherit;transition:.15s}
+    .jump button:hover{color:var(--navy);background:rgba(255,255,255,.7)}
+    .jump button.on{color:var(--navy);background:#fff;box-shadow:0 1px 4px rgba(20,26,46,.16),inset 0 -2px 0 var(--gold)}
+    .jump kbd{font-family:inherit;font-size:10px;font-weight:700;line-height:1.5;color:var(--mut);background:#fff;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px}
+    @media(pointer:coarse){.jump kbd{display:none}}
+    .schbar{display:flex;align-items:center;gap:4px;flex:1 1 100%;min-width:0;padding-top:6px;border-top:1px solid #d5dbe8}
     .schbar>span{flex:none;font-size:12px;font-weight:700;letter-spacing:1px;color:var(--mut);padding:0 8px 0 10px;border-right:1px solid #d5dbe8;margin-right:4px}
     .schbar .chips{position:relative;margin:0;flex:1;min-width:0;gap:4px;flex-wrap:nowrap;align-items:center;overflow-x:auto;-webkit-overflow-scrolling:touch}
     /* 方案按鈕本身透明、無邊框；目前方案由深藍色滑塊標示 */
-    .schbar .chips button{flex:0 0 auto;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;background:transparent;color:var(--mut);border-radius:10px;padding:8px 16px;font-size:14px;line-height:1.4;transition:color .3s}
+    .schbar .chips button{flex:0 0 auto;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;background:transparent;color:var(--mut);border-radius:10px;padding:8px 16px;font-size:14px;line-height:1.4;transition:color .3s}
     .schbar .chips button:hover,.schbar .chips button.on{background:transparent;color:var(--navy)}
     /* 深藍色滑塊：蓋在目前方案的按鈕上面，自己顯示方案名稱（白字），在按鈕之間平滑滑動 */
     .ind{position:absolute;left:0;top:0;z-index:2;width:0;height:0;padding:0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;border-radius:10px;background:#141a2e;color:#fff;font-size:14px;font-weight:600;box-shadow:0 2px 8px rgba(20,26,46,.28);pointer-events:none;opacity:0;transition:transform .45s cubic-bezier(.3,.8,.2,1),width .45s cubic-bezier(.3,.8,.2,1),opacity .3s}
     .ind.vis{opacity:1}
-    /* 不提取／提取：小型切換，放在方案右邊 */
+    /* 不提取／提取：小型切換 */
     .tabs{flex:none;display:flex;gap:2px;padding:3px;background:#dfe4ee;border-radius:10px}
     .tabs button{border:0;background:transparent;padding:7px 16px;border-radius:8px;font-size:14px;font-weight:700;color:var(--mut);cursor:pointer;font-family:inherit;white-space:nowrap;transition:.2s}
     .tabs button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(20,26,46,.18),inset 0 -2px 0 var(--gold)}
     .tabs button:disabled{opacity:.45;cursor:not-allowed}
 
     /* ---------- 回報分析 ---------- */
+    /* 方案資料：產品、繳費年期、貨幣、投保年齡（自動由建議書提取） */
+    .meta{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 16px}
+    .meta:empty{display:none}
+    .meta span{display:inline-flex;align-items:baseline;gap:8px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:5px 12px;font-size:14px;font-weight:700;color:var(--navy)}
+    .meta small{font-size:11.5px;font-weight:600;color:var(--mut);letter-spacing:1px}
     .itbar{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;font-size:13px}
     .itbar>span{flex:none;font-size:12px;font-weight:700;letter-spacing:1px;color:var(--mut);padding-top:7px}
     .itbar .chips{margin:0}
     .sel{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
     .sel b{font-size:30px;font-weight:800;color:var(--navy);letter-spacing:.5px}
     .sel span{font-size:15px;font-weight:800;color:#7a5312;background:#fdefd3;border:1px solid #f0cd8a;border-radius:99px;padding:2px 14px}
+    .stp{margin-left:auto;display:flex;gap:6px}
     /* 數字卡：重點數字為深藍底金字 */
     .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:14px}
     .tile{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
@@ -127,6 +146,17 @@
     .tile.hi::after{content:"";position:absolute;right:-34px;top:-34px;width:96px;height:96px;border-radius:50%;border:16px solid rgba(232,163,61,.22)}
     .tile.hi small{color:#c6ccdb}
     .tile.hi b{color:var(--gold)}
+    /* 翻倍年度：退保發還金額首次達到已繳保費 2 倍、3 倍…的年度 */
+    .xmk{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-bottom:14px}
+    .xmk>span{font-size:12px;font-weight:700;letter-spacing:1px;color:var(--mut);margin-right:4px}
+    .xmk button{display:inline-flex;align-items:center;gap:6px;border:1px solid #f0cd8a;background:var(--cream);border-radius:99px;padding:4px 12px 4px 4px;font-size:13px;font-weight:600;color:var(--navy);cursor:pointer;font-family:inherit;transition:.15s}
+    .xmk button:hover{background:#fdefd3}
+    .xmk button b{background:linear-gradient(135deg,#eeae48,#d18a2a);color:#1a1f33;border-radius:99px;padding:1px 9px;font-size:12px}
+    .xmk button small{color:var(--mut);font-size:12px}
+    .xmk button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+    .xmk button.on small{color:#c6ccdb}
+    /* 表格內的翻倍標記 */
+    .xm{float:left;margin-right:8px;font-size:11px;font-weight:800;line-height:1.5;color:#1a1f33;background:linear-gradient(135deg,#f3cf8a,#e8a33d);border-radius:99px;padding:1px 8px}
     /* 可收合的說明框 */
     .calc,.kset{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:13px}
     .calc{line-height:1.9}
@@ -171,13 +201,12 @@
     #tb th.ga{background:#141a2e}#tb th.gd{background:#1d4ed8}#tb th.gb{background:#0f766e}#tb th.gc{background:#c47f22}
     #tb th.la{background:#e6eaf3}#tb th.ld{background:#dbeafe}#tb th.lb{background:#ccfbf1}#tb th.lc{background:#fdefd3}
     #tb tbody td:first-child{position:sticky;left:0;z-index:1;border-right:2px solid var(--line2)}
-    #tb tr.key td:first-child{box-shadow:inset 5px 0 0 var(--gold)}
     #pt td{text-align:center}
     #mpTb th{padding:6px}
     #mpTb select{font-size:12px;padding:5px 6px;max-width:150px}
 
     /* ---------- 方案對比 ---------- */
-    /* 對比設定：小標題＋分隔線，不再用內層卡片；收起時標題顯示摘要 */
+    /* 對比設定：小標題＋分隔線；收起時標題顯示摘要 */
     #cpSm{margin-left:10px;font-weight:400;color:var(--mut)}
     #cpSet summary em{float:right;font-style:normal;font-size:12px;color:var(--gold-d)}
     #cpSet summary em::after{content:"修改"}
@@ -186,7 +215,7 @@
     .cset .row{margin-bottom:10px}
     /* 比較方案：每個方案一行 */
     .cplist{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
-    .cprow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+    .cprow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;padding:8px 12px}
     .cprow i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}
     .cprow b{flex:1;min-width:140px;font-size:14px;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .cprow button{flex:none;min-width:84px;border:1.5px solid var(--line2);background:#fff;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer;font-family:inherit;transition:.15s}
@@ -199,17 +228,37 @@
     .sl{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:10px}
     .sl b{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:1px;color:var(--gold2);background:var(--navy);padding:3px 11px;border-radius:99px;margin-right:8px}
     .sl small{font-weight:400;color:var(--mut)}
-    .csum{background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;padding:14px 18px;font-size:14px;margin-bottom:4px}
-    .csum>b{font-size:15px;color:var(--navy)}
-    .csum ul{margin:6px 0 0;padding-left:20px;line-height:1.9}
-    .cph{display:flex;align-items:baseline;gap:10px;font-weight:800;font-size:16px;color:var(--navy);letter-spacing:1px;margin:24px 0 10px;padding-left:12px;border-left:4px solid var(--gold-d)}
+    /* 顯示方式工具列 */
+    .cbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px;font-size:13px;color:var(--mut);font-weight:700;letter-spacing:1px}
+    /* 比較結果：深色摘要卡，每項數字一張小卡，顯示最高的方案 */
+    .cwin{background:linear-gradient(135deg,#0c1322,#2a3252);border-radius:18px;padding:16px 18px 18px;margin-bottom:18px;color:#fff;box-shadow:0 8px 20px rgba(20,26,46,.22)}
+    .cwh{font-size:15px;font-weight:800;letter-spacing:.5px;margin-bottom:12px}
+    .cwh small{font-weight:400;font-size:12px;color:#c6ccdb;margin-left:8px}
+    .cwg{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+    .cwc{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-left:4px solid var(--c);border-radius:12px;padding:10px 14px;min-width:0}
+    .cwc small{display:block;font-size:12px;color:#c6ccdb}
+    .cwc b{display:block;font-size:20px;color:var(--gold2);font-variant-numeric:tabular-nums}
+    .cwc span{display:block;font-size:12.5px;color:#e9edf6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    /* 每張對比表是一張卡片：上方標題，下方表格 */
+    .cpc{border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:16px;background:#fff;box-shadow:0 4px 14px rgba(20,26,46,.05)}
+    .cph{display:flex;align-items:baseline;gap:10px;font-weight:800;font-size:16px;color:var(--navy);letter-spacing:1px;padding:12px 18px;background:var(--soft);border-bottom:1px solid var(--line)}
+    .cph::before{content:"";align-self:center;width:4px;height:16px;border-radius:2px;background:linear-gradient(#eeae48,#c47f22)}
     .cph small{font-weight:400;font-size:13px;color:var(--mut);letter-spacing:0}
-    table.cmp td{font-size:15px;padding:11px 14px}
-    table.cmp thead th{padding:10px 12px}
-    table.cmp thead th.sh{white-space:normal;min-width:140px;max-width:240px;line-height:1.35;font-size:13px}
-    table.cmp th.sh .ty{display:inline-block;font-size:11px;font-weight:400;background:rgba(255,255,255,.2);border-radius:99px;padding:0 9px;margin-top:4px}
-    table.cmp tbody td:first-child{background:#edf0f7!important;border-right:2px solid var(--line2)}
-    table.cmp td.df{color:var(--mut);font-size:13px}
+    .cpc .tw{border:0;border-radius:0;box-shadow:none}
+    table.cmp thead th{position:static;background:#fff;color:var(--mut);font-size:12px;font-weight:700;text-align:right;padding:14px 16px 10px;border-right:0;border-bottom:2px solid var(--line);vertical-align:bottom}
+    table.cmp thead th:first-child{text-align:left}
+    table.cmp thead th.sh{white-space:normal;min-width:150px;max-width:240px;line-height:1.4;font-size:13.5px;color:var(--navy);box-shadow:inset 0 4px 0 var(--c)}
+    table.cmp th.sh .ty{display:inline-block;font-size:11px;font-weight:700;background:var(--c);color:#fff;border:1px solid var(--c);border-radius:99px;padding:0 9px;margin-top:4px}
+    table.cmp th.sh .ty.w{background:#fff;color:var(--c)}
+    table.cmp tbody tr td{background:#fff;border-right:0;font-size:15px;font-weight:600;padding:11px 16px;vertical-align:top}
+    table.cmp tbody tr:hover td{background:var(--soft)}
+    table.cmp tbody tr td:first-child{text-align:left;font-weight:800;color:var(--navy);background:var(--soft);position:sticky;left:0;z-index:1;border-right:1px solid var(--line)}
+    table.cmp tbody tr td.df{color:var(--mut);font-size:13px;font-weight:400}
+    .bst{font-style:normal;color:var(--gold-d)}
+    /* 每格下方的橫條：同一行內各方案的相對大小 */
+    .bar{height:4px;border-radius:4px;background:#edf0f7;margin-top:6px;overflow:hidden}
+    .bar i{display:block;height:100%;border-radius:4px;margin-left:auto}
+    td.best .bar{background:#f3dcae}
 
     /* ---------- 其他 ---------- */
     .note{font-size:12.5px;color:var(--mut);margin-top:10px;line-height:1.7}
@@ -230,13 +279,17 @@
       section{padding:18px;border-radius:18px}
       h2{font-size:19px}
       .sel b{font-size:25px}
+      .stp{margin-left:0;flex-basis:100%}
+      .stp .btn{flex:1}
       .tile b{font-size:17px}
       th,td{padding:8px 9px;font-size:13px}
-      table.cmp td{font-size:14px;padding:9px 10px}
-      table.cmp thead th.sh{min-width:110px}
+      table.cmp tbody tr td{font-size:14px;padding:9px 10px}
+      table.cmp thead th{padding:12px 10px 8px}
+      table.cmp thead th.sh{min-width:118px}
       .schbar>span{display:none}
       .schbar .chips button{padding:8px 12px}
-      .modebar{flex-wrap:wrap}.schbar{flex-basis:100%}.tabs{flex:1}.tabs button{flex:1;padding:6px}
+      .tabs button{padding:7px 11px}
+      .jump button{padding:7px 9px}
       .itbar{flex-direction:column;gap:4px}
       .itbar>span{padding-top:0}
       .cpg{flex-direction:column;gap:4px}
@@ -295,11 +348,11 @@
     <div class="hd">
       <div class="eyebrow">PROPOSAL RETURN ANALYSIS</div>
       <h1>計劃書<em>回報分析</em></h1>
-      <p>上傳建議書 PDF（繁體或簡體），自動讀取「不提取」及「提取」兩種情況，可上傳多份作方案對比。</p>
+      <p>上傳建議書 PDF（繁體或簡體），自動讀取產品名稱、繳費年期，以及「不提取」及「提取」兩種情況，可上傳多份作方案對比。</p>
     </div>
   </header>
   <main>
-    <section>
+    <section id="upSec">
       <div class="chead"><span class="num">1</span><h2>上傳建議書<i>UPLOAD</i></h2></div>
       <label class="drop" id="drop">📄 點此選擇或拖放建議書 PDF<small>可選多份，或分次加入</small><input type="file" id="file" accept="application/pdf" multiple></label>
       <div class="status" id="status">尚未上傳檔案。</div>
@@ -307,6 +360,7 @@
       <div id="schBox" class="hide" style="margin-top:16px">
         <div class="chips" id="sch"></div>
         <div class="row"><span style="font-size:13px;color:var(--mut)">方案名稱</span><input type="text" id="name" style="flex:1;min-width:200px"><button class="btn" id="schDel">移除此方案</button><button class="btn pri" id="pdf">⬇ 匯出 PDF</button><button class="btn pri" id="xl">⬇ 匯出 Excel</button></div>
+        <div class="note">方案名稱已自動使用建議書內的產品名稱及繳費年期，可自行修改。</div>
         <!-- 匯出設定：按「匯出 PDF／Excel」才顯示 -->
         <div id="xlBox" class="xlbox hide">
           <div id="xlSchW">
@@ -332,27 +386,37 @@
     </section>
 
     <div id="app" class="hide">
-      <!-- 置頂導覽：左邊切換方案（多於一個方案時顯示），右邊切換「不提取／提取」 -->
+      <!-- 置頂導覽：第一行「不提取／提取」＋快速跳轉（電腦可按數字鍵 1–6）；第二行切換方案（多於一個方案時顯示） -->
       <div class="modebar">
-        <div class="schbar hide" id="schBar"><span>查看方案</span><div class="chips" id="sch2"></div></div>
         <div class="tabs"><button id="mBase" class="on">不提取</button><button id="mWd">提取</button></div>
+        <div class="jump" id="jump">
+          <button data-j="upSec" data-key="1"><kbd>1</kbd>上傳</button>
+          <button data-j="anaSec" data-key="2"><kbd>2</kbd>回報分析</button>
+          <button data-j="tbSec" data-key="3"><kbd>3</kbd>年度回報表</button>
+          <button data-j="planSec" data-key="4"><kbd>4</kbd>提取規劃</button>
+          <button data-j="cmpSec" data-key="5"><kbd>5</kbd>方案對比</button>
+          <button data-j="scSec" data-key="6"><kbd>6</kbd>悲觀／樂觀</button>
+        </div>
+        <div class="schbar hide" id="schBar"><span>查看方案</span><div class="chips" id="sch2"></div></div>
       </div>
 
-      <section>
+      <section id="anaSec">
         <div class="chead"><span class="num">2</span><h2>回報分析<i>RETURN ANALYSIS</i><span class="sn"></span></h2></div>
-        <p class="lead">拖動滑桿，或點擊下表任何一行，即可查看該年度的回報。</p>
+        <div class="meta" id="meta"></div>
+        <p class="lead">拖動滑桿、按「上一年／下一年」，或點擊下表任何一行，即可查看該年度的回報。</p>
         <div class="itbar"><span>顯示事項</span><div class="chips" id="itK"></div></div>
-        <div class="sel"><b id="yr"></b><span id="ag"></span></div>
+        <div class="sel"><b id="yr"></b><span id="ag"></span><div class="stp"><button class="btn" id="yPrev">‹ 上一年</button><button class="btn" id="yNext">下一年 ›</button></div></div>
         <input type="range" id="sl" min="0" max="0" value="0">
         <div class="tiles" id="tiles"></div>
+        <div class="xmk hide" id="xmK" title="退保發還金額首次達到已繳保費該倍數的年度"></div>
         <details class="calc"><summary>計算過程（點擊展開）</summary><div id="calc"></div></details>
-        <div class="th-bar">
-          <b>逐年數字<i>YEARLY FIGURES</i></b>
+        <div class="th-bar" id="tbSec">
+          <b>年度回報表<i>RETURNS BY YEAR</i></b>
           <div class="seg" id="vw"><button data-v="key" class="on">重點年度</button><button data-v="all">全部年度</button></div>
           <button class="btn" id="tbCopy">複製表格</button>
         </div>
         <div class="tw tall"><table id="tb"><thead></thead><tbody></tbody></table></div>
-        <div class="note">在上方「顯示事項」點擊，可選擇要看哪些事項（同時影響上方的數字卡及下表的欄位）。金色底為目前選中的年度；在「全部年度」中，左側有金色線的是重點年度。</div>
+        <div class="note">在上方「顯示事項」點擊，可選擇要看哪些事項（同時影響上方的數字卡及下表的欄位）。金色底為目前選中的年度。<br>「×2、×3…」標示退保發還金額首次達到已繳保費 2 倍、3 倍…的年度（只適用於「不提取」）；「重點年度」會自動加入 ×2 至 ×10 的翻倍年度。</div>
         <details class="kset"><summary>⚙ 設定重點年度（「不提取」與「提取」各自設定，互不影響）</summary>
           <div class="row msr" id="msRB"><span class="tag b">不提取</span><span>重點保單年度</span><input type="text" id="msB" value="5,10,15,20,25,30,40,50,60,70,80,90,100"></div>
           <div class="row msr" id="msRW"><span class="tag w">提取</span><span>重點保單年度</span><input type="text" id="msW" value="5,10,15,20,25,30,40,50,60,70,80,90,100"></div>
@@ -365,12 +429,11 @@
         <div class="tw"><table id="pt"><thead><tr><th>年齡</th><th>保單年度</th><th>每年提取</th><th>提取年數</th><th>合共提取</th><th>提取後帳戶金額</th><th>用途</th><th>備註（可不填）</th><th></th></tr></thead><tbody></tbody></table></div>
         <div class="foot" id="pNote"></div>
         <div class="row" style="margin-top:14px"><button class="btn gold" id="pCopy">複製摘要</button><button class="btn" id="pAuto">重設時段</button></div>
-        <div class="note">時段及金額自動跟隨建議書的提取安排，只需選擇用途。如想把一個時段分成不同用途，按「分拆」。<br>「提取後帳戶金額」為該時段最後一次提取的保單年度終結時，建議書所示的提取後退保金額（包含非保證金額）。</div>
       </section>
 
       <section id="cmpSec" class="hide">
         <div class="chead"><span class="num">4</span><h2>方案對比<i>COMPARISON</i></h2><button class="btn" id="cpCopy">複製對比</button></div>
-        <p class="lead">每個方案一欄，左右對照。</p>
+        <p class="lead">每個方案一欄，左右對照；每格下方的橫條顯示各方案的相對大小。</p>
         <!-- 對比設定：預設收起，標題顯示目前設定的摘要；想預設展開可在 details 加上 open -->
         <details class="kset" id="cpSet" style="margin:0 0 16px"><summary>⚙ 對比設定<span id="cpSm"></span><em></em></summary>
           <div class="cset"><div class="sl">比較方案<small>（最少選兩個）</small></div><div class="cplist" id="cpv"></div></div>
@@ -383,12 +446,12 @@
             </div>
           </div>
         </details>
-        <div class="row" style="margin-bottom:12px;font-size:13px">
+        <div class="cbar">
           <span>顯示方式</span>
           <div class="seg" id="cpl"><button data-v="m" class="on">每個數字一張表</button><button data-v="p">每個時間點一張表</button></div>
         </div>
         <div id="cpOut"></div>
-        <div class="note">★ 及金色底為各方案中的最高值。只比較兩個方案時，最右一欄顯示兩者相差。<br>「每個數字一張表」適合看每個方案隨時間的變化；「每個時間點一張表」適合集中看某一年各方案的全部數字。</div>
+        <div class="note">★ 及金色底為各方案中的最高值；橫條顏色代表方案（較淡的為「提取」）。只比較兩個方案時，最右一欄顯示兩者相差。<br>「每個數字一張表」適合看每個方案隨時間的變化；「每個時間點一張表」適合集中看某一年各方案的全部數字。</div>
       </section>
 
       <div class="adv"><button id="scT"></button></div>
@@ -439,10 +502,42 @@
   </script>
 
   <script>
-  /* ===== 捲動到「方案對比」時隱藏置頂欄（對比部分有自己的方案選擇，置頂欄在那裏沒有作用） ===== */
+  /* ===== 置頂導覽的快速跳轉：點擊或按數字鍵 1–6 跳到不同部分；捲動時標示目前所在部分 ===== */
+  /* 捲動到「方案對比」時，方案及模式切換變淡（對比部分有自己的方案選擇） */
   (function(){
-    const bar=document.querySelector('.modebar'),cmp=document.getElementById('cmpSec');
-    function chk(){const r=cmp.getBoundingClientRect();bar.classList.toggle('off',!cmp.classList.contains('hide')&&r.top<70&&r.bottom>140);}
+    const bar=document.querySelector('.modebar'),cmp=document.getElementById('cmpSec'),jump=document.getElementById('jump');
+    let cur=null;
+    function go(b){
+      const id=b.dataset.j,t=document.getElementById(id);if(!t)return;
+      /* 「悲觀／樂觀情景」未開啟時，先開啟（開啟後會自動捲動過去） */
+      if(id==='scSec'&&t.classList.contains('hide')){document.getElementById('scT').click();return;}
+      if(t.classList.contains('hide'))return;
+      t.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+    jump.addEventListener('click',function(e){const b=e.target.closest('button');if(b)go(b);});
+    /* 鍵盤快捷鍵：正在輸入文字時不觸發 */
+    document.addEventListener('keydown',function(e){
+      if(e.ctrlKey||e.metaKey||e.altKey)return;
+      const a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))return;
+      if(document.getElementById('app').classList.contains('hide'))return;
+      const b=jump.querySelector('button[data-key="'+e.key+'"]');
+      if(b&&!b.classList.contains('hide')){e.preventDefault();go(b);}
+    });
+    function chk(){
+      const r=cmp.getBoundingClientRect(),lim=bar.offsetHeight+40;
+      bar.classList.toggle('incmp',!cmp.classList.contains('hide')&&r.top<lim&&r.bottom>140);
+      let act=null;
+      jump.querySelectorAll('button').forEach(function(b){
+        const t=document.getElementById(b.dataset.j);
+        if(!t||t.classList.contains('hide')||b.classList.contains('hide'))return;
+        if(t.getBoundingClientRect().top<=lim)act=b;
+      });
+      if(act!==cur){
+        if(cur)cur.classList.remove('on');
+        if(act){act.classList.add('on');jump.scrollLeft=act.offsetLeft-jump.offsetLeft-(jump.offsetWidth-act.offsetWidth)/2;}
+        cur=act;
+      }
+    }
     window.addEventListener('scroll',chk,{passive:true});window.addEventListener('resize',chk);
   })();
   </script>
@@ -687,6 +782,15 @@
       r.irr=irr(cf);
     });
   }
+  /* 翻倍年度（只用於不提取）：退保發還金額首次達到已繳保費 2 倍、3 倍…的年度，記在 r.xm（同一年跨過多個倍數時取最高） */
+  function marks(rows){
+    let k=2;
+    rows.forEach(r=>{const m=r.prem>0?Math.floor(r.sv/r.prem+1e-9):0;if(m>=k){r.xm=m;k=m+1;}});
+  }
+  /* 繳費年期：按逐年保費計算（只有一年＝整付） */
+  const termOf=pf=>{const n=Object.keys(pf).length;return n<=1?'整付':n+' 年繳';};
+  /* 方案名稱：名稱內未有繳費年期時，在後面加上 */
+  const withTerm=(n,t)=>n+(/\d+\s*年|整付|躉繳|趸缴/.test(n)?'':'｜'+t);
   /* 以另一個退保金額（情景）重新計算某年度的預期收益及 IRR */
   function calcAt(sc,r,wd,sv){
     const n=r.y,cf=new Array(n+1).fill(0);
@@ -695,9 +799,11 @@
     cf[n]+=sv;
     return{sv,total:sv+r.cumW-r.prem,irr:irr(cf)};
   }
+  /* prod：建議書內的產品名稱（讀不到則為空）；term：繳費年期 */
   function newScheme(name,base,hasG){
-    const sc={name,base,wd:null,hasG,cur:'',segs:[],cmp:{b:true,w:true},scn:{base:{},wd:{}},pf:premFlows(base)};
-    enrich(base,sc.pf);return sc;
+    const sc={name,prod:'',term:'',base,wd:null,hasG,cur:'',segs:[],cmp:{b:true,w:true},scn:{base:{},wd:{}},pf:premFlows(base)};
+    sc.term=termOf(sc.pf);
+    enrich(base,sc.pf);marks(base);return sc;
   }
   function attachWd(sc,wd){
     wd.forEach(r=>{let p=0;for(const b of sc.base){if(b.y<=r.y)p=b.prem;else break;}r.prem=p;});
@@ -738,10 +844,21 @@
     const sc=newScheme(file.name.replace(/\.pdf$/i,''),det.rows,det.hasG);
     const t0=pages.map(p=>p.text).join('');
     const cm=t0.match(/保[單单][貨货][幣币][:：]([\u4e00-\u9fa5]{1,3}元)/);sc.cur=cm?cm[1]:'';
+    /* 產品名稱：先找「××計劃（××）」，找不到再找「計劃名稱：××計劃」等標籤 */
     const nm=t0.match(/([\u4e00-\u9fa5\w]{2,24}(?:計劃|计划)（[^）]{1,10}）)/);
-    if(nm)sc.name=nm[1].replace(/^.*(有限公司|說明文件|说明文件)/,'');
-    /* 檔名是一串編碼（UUID）而又讀不到計劃名稱時，改用「方案 A／B／C」 */
-    if(/^[0-9a-f]{8}-[0-9a-f-]{20,}$/i.test(sc.name))sc.name='方案 '+String.fromCharCode(65+schemes.length%26);
+    if(nm)sc.prod=nm[1].replace(/^.*(有限公司|說明文件|说明文件)/,'');
+    else{
+      const n2=t0.match(/(?:基本計劃|基本计划|計劃名稱|计划名称|產品名稱|产品名称|保險計劃|保险计划)[:：]([\u4e00-\u9fa5\w]{2,24}?(?:計劃|计划)\w{0,3})/);
+      if(n2)sc.prod=n2[1];
+    }
+    /* 繳費年期：建議書有寫明則採用，否則按逐年保費計算 */
+    const tm=t0.match(/(?:保費繳付期|保费缴付期|保費繳付年期|保费缴付年期|繳費年期|缴费年期|繳付年期|缴付年期|供款年期|保費供款期|保费供款期|繳費期|缴费期)[^\d整躉趸]{0,8}(\d{1,2})年/);
+    if(tm&&+tm[1]>1)sc.term=tm[1]+' 年繳';
+    /* 方案名稱 = 產品名稱＋繳費年期；讀不到產品名稱時用檔名（檔名是一串編碼則改用「方案 A／B／C」） */
+    let nb=sc.prod||sc.name;
+    if(!sc.prod&&/^[0-9a-f]{8}-[0-9a-f-]{20,}$/i.test(nb))nb='方案 '+String.fromCharCode(65+schemes.length%26);
+    sc.name=withTerm(nb,sc.term);
+    dg.push(`產品名稱：${sc.prod||'未能讀取（改用檔名）'}｜繳費年期：${sc.term}`);
     let info=`結果：${sc.name}｜不提取 ${sc.base.length} 個年度`;
     let wd=sR.length?parseWS(modal(sR),sc.base,sc.hasG):null;
     if(!wd&&auto){
@@ -807,7 +924,8 @@
     if(type==='base'){
       if(ip<0)return err('不提取表格需要指定「已繳保費（累計）」。');
       const R=g.rows.map(r=>({y:r[iy],age:ia>=0?r[ia]:r[iy],prem:r[ip],gcv:ig>=0?r[ig]:null,sv:r[is],db:id>=0?r[id]:null,w:0,cumW:0}));
-      schemes.push(newScheme(pend.name,R,ig>=0));ai=schemes.length-1;mode='base';sel=20;
+      const ns=newScheme(pend.name,R,ig>=0);ns.name=withTerm(ns.name,ns.term);
+      schemes.push(ns);ai=schemes.length-1;mode='base';sel=20;
       $('status').className='status';$('status').textContent='✅ 已按手動對應建立方案，請與建議書核對數字。';
       $('mpT').value='wd';err('');toast('已建立方案；如有提取表格，可再選另一個表格並設為「提取」');
     }else{
@@ -826,6 +944,8 @@
     const c=td.cloneNode(true);
     c.querySelectorAll('br').forEach(b=>b.replaceWith(' '));
     c.querySelectorAll('small').forEach(s=>s.replaceWith(' ('+s.textContent+')'));
+    /* 翻倍標記：複製成「（×2）」 */
+    c.querySelectorAll('.xm').forEach(s=>s.replaceWith('（'+s.textContent+'）'));
     return c.textContent.replace(/\s+/g,' ').trim();
   }
   /* 分組標題行（tr.g）有合併欄，複製時略過 */
@@ -895,7 +1015,8 @@
     if(wd&&on('cumW'))C.push({h:'累計提取',v:r=>fmt(r.cumW),g:'d'});
     if(on('gcv')&&hasG)C.push({h:'保證金額',v:r=>fmt(r.gcv),c:'cg',g:'b'});
     if(on('ng')&&hasG)C.push({h:'非保證金額',v:r=>fmt(r.ng),c:'cn',g:'b'});
-    if(on('sv'))C.push({h:wd?'提取後<br>退保金額（總額）':'退保發還金額<br>（總額）',v:r=>fmt(r.sv),c:'ct',g:'b'});
+    /* 不提取：退保發還金額在翻倍年度加上 ×2、×3… 標記 */
+    if(on('sv'))C.push({h:wd?'提取後<br>退保金額（總額）':'退保發還金額<br>（總額）',v:r=>fmt(r.sv)+(!wd&&r.xm?'<span class="xm">×'+r.xm+'</span>':''),c:'ct',g:'b'});
     if(on('db')&&rs.some(r=>r.db!=null))C.push({h:wd?'提取後<br>身故賠償額':'身故賠償額',v:r=>fmt(r.db),g:'b'});
     if(on('total'))C.push({h:'預期收益',v:r=>fmt(r.total),c:'cr',g:'c'});
     if(on('mult'))C.push({h:'回報倍數',v:r=>mul(r.mult),c:'cr',g:'c'});
@@ -903,7 +1024,7 @@
     if(on('irr'))C.push({h:'IRR 複利',v:r=>pct(r.irr),c:'cr',g:'c'});
     return C;
   }
-  /* 回報分析表：一張表，可切換「重點年度／全部年度」 */
+  /* 年度回報表：一張表，可切換「重點年度／全部年度」；「重點年度」在不提取時自動加入 ×2 至 ×10 的翻倍年度 */
   function table(){
     const rs=rows(),wd=isWd(),C=detCols(),M=ms(),all=view==='all';
     $('itK').innerHTML=ITEMS.filter(it=>itOk(it,rs,wd)).map(it=>`<button data-k="${it.k}" class="${showK.has(it.k)?'on':''}">${showK.has(it.k)?'✓ ':''}${it.n}</button>`).join('')+'<button data-k="*">全選</button>';
@@ -912,8 +1033,8 @@
     let g='';
     for(let i=0;i<C.length;){let j=i;while(j+1<C.length&&C[j+1].g===C[i].g)j++;g+=`<th class="g${C[i].g}" colspan="${j-i+1}">${GN[C[i].g]}</th>`;i=j+1;}
     $('tb').querySelector('thead').innerHTML='<tr class="g">'+g+'</tr><tr>'+C.map(c=>`<th class="l${c.g}">${c.h}</th>`).join('')+'</tr>';
-    $('tb').querySelector('tbody').innerHTML=rs.filter(r=>all||M.includes(r.y)).map(r=>
-      `<tr class="pick${r.y===sel?' cur':''}${all&&M.includes(r.y)?' key':''}" data-y="${r.y}">${C.map(c=>`<td class="${c.c||''}">${c.v(r)}</td>`).join('')}</tr>`).join('')
+    $('tb').querySelector('tbody').innerHTML=rs.filter(r=>all||M.includes(r.y)||(!wd&&r.xm&&r.xm<=10)).map(r=>
+      `<tr class="pick${r.y===sel?' cur':''}" data-y="${r.y}">${C.map(c=>`<td class="${c.c||''}">${c.v(r)}</td>`).join('')}</tr>`).join('')
       ||`<tr><td colspan="${C.length}" style="text-align:center">請在下方「設定重點年度」輸入年度，或切換到「全部年度」。</td></tr>`;
   }
 
@@ -987,43 +1108,45 @@
   const cpMets=()=>MET.filter(m=>cp.K.includes(m.k));
   const cpLab=p=>byAge()?p+' 歲':'第 '+p+' 年';
   const cpSub=r=>byAge()?'第 '+r.y+' 年':r.age+' 歲';
-  /* 一行內各方案的格（最高值加 ★），只有兩個方案時最後加「相差」；sub：在每格下方顯示該方案的年齡／保單年度 */
-  function cmpCells(m,rs,sub){
+  /* 一行內各方案的格（最高值加 ★；下方橫條顯示相對大小，「提取」的橫條較淡），只有兩個方案時最後加「相差」；
+     sub：在每格下方顯示該方案的年齡／保單年度 */
+  function cmpCells(m,rs,sub,V){
     const xs=rs.map(r=>val(r,m.k)),ok=xs.filter(x=>x!=null);
     const best=ok.length>1&&!m.nb&&Math.max(...ok)>Math.min(...ok)?Math.max(...ok):null;
-    let h=rs.map((r,i)=>{const b=best!=null&&xs[i]===best;
-      return`<td class="${b?'best':''}">${b?'★ ':''}${r?m.f(xs[i]):'—'}${sub&&r?'<br><small>'+cpSub(r)+'</small>':''}</td>`;}).join('');
+    const mx=Math.max(0,...ok.map(Math.abs));
+    let h=rs.map((r,i)=>{const b=best!=null&&xs[i]===best,w=mx>0&&xs[i]>0?Math.max(2,xs[i]/mx*100):0;
+      return`<td class="${b?'best':''}">${b?'<i class="bst">★</i> ':''}${r?m.f(xs[i]):'—'}${sub&&r?'<br><small>'+cpSub(r)+'</small>':''}<div class="bar"><i style="width:${w.toFixed(1)}%;background:${V[i].c};opacity:${V[i].k==='w'?.5:1}"></i></div></td>`;}).join('');
     if(rs.length===2){const d=xs[0]!=null&&xs[1]!=null?Math.abs(xs[0]-xs[1]):null;h+=`<td class="df">${d==null?'—':d===0?'相同':m.f(d)}</td>`;}
     return h;
   }
-  /* 文字結論：最後一個時間點，每個數字哪個方案最高 */
+  /* 比較結果摘要：最後一個時間點，每個數字哪個方案最高（每項一張小卡） */
   function cmpSum(K,V,q){
     const L=K.filter(m=>!m.nb).map(m=>{
       const xs=q.rs.map(r=>val(r,m.k)),ok=xs.filter(x=>x!=null);
       if(ok.length<2||Math.max(...ok)===Math.min(...ok))return'';
       const bi=xs.indexOf(Math.max(...ok));
-      return`<li>${m.n}最高：<b style="color:${V[bi].c}">${esc(V[bi].l)}｜${V[bi].t}</b>（${m.f(xs[bi])}）</li>`;}).join('');
-    return L?`<div class="csum"><b>📌 ${cpLab(q.p)}的比較結果</b><ul>${L}</ul></div>`:'';
+      return`<div class="cwc" style="--c:${V[bi].c}"><small>${m.n}最高</small><b>${m.f(xs[bi])}</b><span>${esc(V[bi].l)}｜${V[bi].t}</span></div>`;}).join('');
+    return L?`<div class="cwin"><div class="cwh">📌 ${cpLab(q.p)}的比較結果<small>各項數字最高的方案</small></div><div class="cwg">${L}</div></div>`:'';
   }
   function cmpHtml(K,V,P){
     const pts=P.map(p=>({p,rs:V.map(v=>cpRow(v,p))})).filter(q=>q.rs.some(r=>r));
     if(!pts.length)return'';
     const two=V.length===2;
-    const sh=V.map(v=>`<th class="sh" style="border-top:6px solid ${v.c}">${esc(v.l)}<br><span class="ty">${v.t}</span></th>`).join('')+(two?'<th>相差</th>':'');
+    const sh=V.map(v=>`<th class="sh" style="--c:${v.c}">${esc(v.l)}<br><span class="ty${v.k==='w'?' w':''}">${v.t}</span></th>`).join('')+(two?'<th>相差</th>':'');
     /* 各方案在同一時間點的年齡（或保單年度）相同時，只在標題顯示一次 */
     const subOf=q=>{const s=[...new Set(q.rs.filter(r=>r).map(cpSub))];return s.length===1?s[0]:null;};
     let h=cmpSum(K,V,pts[pts.length-1]);
     if(cp.ly==='m'){
       K.forEach(m=>{
-        h+=`<div class="cph">${m.n}</div><div class="tw"><table class="cmp"><thead><tr><th>${byAge()?'年齡':'保單年度'}</th>${sh}</tr></thead><tbody>`+
-          pts.map(q=>{const s=subOf(q);return`<tr><td>${cpLab(q.p)}${s?'<br><small>'+s+'</small>':''}</td>${cmpCells(m,q.rs,!s)}</tr>`;}).join('')+'</tbody></table></div>';
+        h+=`<div class="cpc"><div class="cph">${m.n}</div><div class="tw"><table class="cmp"><thead><tr><th>${byAge()?'年齡':'保單年度'}</th>${sh}</tr></thead><tbody>`+
+          pts.map(q=>{const s=subOf(q);return`<tr><td>${cpLab(q.p)}${s?'<br><small>'+s+'</small>':''}</td>${cmpCells(m,q.rs,!s,V)}</tr>`;}).join('')+'</tbody></table></div></div>';
       });
     }else{
       pts.forEach(q=>{
         const s=subOf(q);
-        h+=`<div class="cph">${cpLab(q.p)}${s?'<small>'+s+'</small>':''}</div><div class="tw"><table class="cmp"><thead><tr><th>項目</th>${sh}</tr></thead><tbody>`+
+        h+=`<div class="cpc"><div class="cph">${cpLab(q.p)}${s?'<small>'+s+'</small>':''}</div><div class="tw"><table class="cmp"><thead><tr><th>項目</th>${sh}</tr></thead><tbody>`+
           (s?'':`<tr><td>${byAge()?'保單年度':'年齡'}</td>${q.rs.map(r=>`<td>${r?cpSub(r):'—'}</td>`).join('')}${two?'<td class="df">—</td>':''}</tr>`)+
-          K.map(m=>`<tr><td>${m.n}</td>${cmpCells(m,q.rs,false)}</tr>`).join('')+'</tbody></table></div>';
+          K.map(m=>`<tr><td>${m.n}</td>${cmpCells(m,q.rs,false,V)}</tr>`).join('')+'</tbody></table></div></div>';
       });
     }
     return h;
@@ -1093,14 +1216,49 @@
     const on2=$('sch2').querySelector('button.on');if(on2&&on2.scrollIntoView)on2.scrollIntoView({block:'nearest',inline:'nearest'});
     document.querySelectorAll('h2 .sn').forEach(e=>e.textContent=multi?(ai+1)+'. '+(sc.name||'方案'):'');
     if(document.activeElement!==$('name'))$('name').value=sc.name;
+    /* 方案資料：產品名稱及繳費年期（自動由建議書提取）、貨幣、投保年齡 */
+    $('meta').innerHTML=[['產品',sc.prod],['繳費年期',sc.term],['保單貨幣',sc.cur],['投保年齡',(sc.base[0].age-sc.base[0].y)+' 歲']]
+      .filter(q=>q[1]).map(q=>`<span><small>${q[0]}</small>${esc(q[1])}</span>`).join('');
     const rs=rows();let i=rs.findIndex(r=>r.y>=sel);if(i<0)i=rs.length-1;sel=rs[i].y;
     $('mBase').classList.toggle('on',mode==='base');$('mWd').classList.toggle('on',mode==='wd');$('mWd').disabled=!sc.wd;
     /* 此方案沒有提取版本時，按鈕直接寫明「無提取」，不只是變灰 */
     $('mWd').textContent=sc.wd?'提取':'無提取';
     $('sl').max=rs.length-1;$('sl').value=i;
     const r=rs[i];$('yr').textContent='保單年度 '+r.y;$('ag').textContent=r.age+' 歲';
-    tiles(r);renderSegs();table();renderCmp();renderScn();
+    $('yPrev').disabled=i<=0;$('yNext').disabled=i>=rs.length-1;
+    tiles(r);
+    /* 翻倍年度（只在不提取時顯示 ×2 至 ×10）：點擊跳到該年度 */
+    const XM=isWd()?[]:rs.filter(q=>q.xm&&q.xm<=10);
+    $('xmK').classList.toggle('hide',!XM.length);
+    $('xmK').innerHTML=XM.length?'<span>翻倍年度</span>'+XM.map(q=>`<button data-y="${q.y}" class="${q.y===sel?'on':''}"><b>×${q.xm}</b>第 ${q.y} 年<small>${q.age} 歲</small></button>`).join(''):'';
+    renderSegs();table();renderCmp();renderScn();
+    /* 快速跳轉：目標部分沒有顯示時隱藏對應按鈕（「悲觀／樂觀」除外，點擊時會自動開啟） */
+    $('jump').querySelectorAll('button').forEach(b=>b.classList.toggle('hide',b.dataset.j!=='scSec'&&$(b.dataset.j).classList.contains('hide')));
   }
+
+  /* ---------- Excel ---------- */
+  const X={navy:'FF0F172A',gold:'FFB45309',teal:'FF0F766E',blue:'FF1D4ED8',soft:'FFFFFBEB',key:'FFFEF3C7',zeb:'FFF8FAFC',ln:'FFD5DCE6',wh:'FFFFFFFF',mut:'FF64748B',rose:'FF9F1239'};
+  const GR={A:{n:'基本資料',d:X.navy,l:'FFE2E8F0'},D:{n:'提取安排',d:X.blue,l:'FFDBEAFE'},B:{n:'保單價值',d:X.teal,l:'FFCCFBF1'},C:{n:'回報分析',d:X.gold,l:'FFFEF3C7'}};
+  /* 摘要提取表：每個提取時段的底色 */
+  const BAND=['FFFDE68A','FFBAE6FD','FFE9D5FF','FFBBF7D0','FFFECDD3','FFFED7AA'];
+  const FN='Arial';
+  const fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
+  const bd={style:'thin',color:{argb:X.ln}},BD={top:bd,left:bd,bottom:bd,right:bd};
+  const wbd={style:'medium',color:{argb:X.wh}},WB={left:wbd,right:wbd};
+  const NF={n:'#,##0;[Red]-#,##0',p:'0.00%;[Red]-0.00%',x:'0.00"倍";[Red]-0.00"倍"'};
+  function xInit(ws,title,sub,ncol,w,tab){
+    for(let i=1;i<=ncol;i++)ws.getColumn(i).width=w||15;
+    ws.mergeCells(1,1,1,ncol);let c=ws.getCell(1,1);c.value=title;c.font={name:FN,bold:true,size:18,color:{argb:X.wh}};c.fill=fill(X.navy);c.alignment={vertical:'middle',indent:1};ws.getRow(1).height=38;
+    ws.mergeCells(2,1,2,ncol);c=ws.getCell(2,1);c.value=sub;c.font={name:FN,size:10,bold:true,color:{argb:X.wh}};c.fill=fill(X.gold);c.alignment={vertical:'middle',indent:1};ws.getRow(2).height=22;
+    ws.getRow(3).height=8;
+    ws.pageSetup={orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:0.4,right:0.4,top:0.5,bottom:0.5,header:0.2,footer:0.2}};
+    ws.headerFooter.oddFooter='&C第 &P 頁，共 &N 頁';
+    ws.properties.tabColor={argb:tab||X.navy};
+  }
+  function xCards(ws,r,cards,span){
+    cards.forEach((q,i)=>{const c1=i*span+1,c2=c1+span-1;
+      [0,1].forEach(d=>{if(c2>c1)ws.mergeCells(r+d,c1,r+d,c2);const c=ws.getCell(r+d,c1);c.value=q[d];c.fill=fill(X.soft);c.border=WB;c.alignment={horizontal:'center',vertical:'middle'};
+        c.font=d?{name:FN,bold:true,
 
   /* ---------- Excel ---------- */
   const X={navy:'FF0F172A',gold:'FFB45309',teal:'FF0F766E',blue:'FF1D4ED8',soft:'FFFFFBEB',key:'FFFEF3C7',zeb:'FFF8FAFC',ln:'FFD5DCE6',wh:'FFFFFFFF',mut:'FF64748B',rose:'FF9F1239'};
@@ -1231,7 +1389,8 @@
     const RC=[['預期收益','n','C','total',x=>x.total],['回報倍數','x','C','mult',x=>x.mult],['單利','p','C','simple',x=>x.simple],['IRR 複利','p','C','irr',x=>x.irr]];
     const YA=[['保單年度','c','A',null,x=>x.y],['年齡','c','A',null,x=>x.age],PR];
     const cB=pick([['保單年度','c','A',null,x=>'第 '+x.y+' 年'],['年齡','c','A',null,x=>x.age+' 歲'],PR].concat(GV,[['退保發還金額','n','B','sv',x=>x.sv]],RC));
-    const cBF=pick(YA.concat(GV,[['退保發還金額（總額）','n','B','sv',x=>x.sv],['身故賠償額','n','B','db',x=>x.db]],RC));
+    /* 不提取每年情況：退保發還金額旁加「翻倍」欄（×2、×3…） */
+    const cBF=pick(YA.concat(GV,[['退保發還金額（總額）','n','B','sv',x=>x.sv],['翻倍','c','B','sv',x=>x.xm?'×'+x.xm:''],['身故賠償額','n','B','db',x=>x.db]],RC));
     const cWF=pick(YA.concat([['當年提取','n','D','w',x=>x.w],['累計提取','n','D','cumW',x=>x.cumW],['用途','c','D',null,x=>useAt(x)]],GV,
       [['提取後退保金額（總額）','n','B','sv',x=>x.sv],['提取後身故賠償額','n','B','db',x=>x.db]],RC));
     /* 摘要 */
@@ -1248,7 +1407,8 @@
       const n=cBF.length;
       ws=wb.addWorksheet(pfx+'不提取每年情況');xInit(ws,'不提取｜每年情況',sub,n,15,X.teal);
       t=xTable(ws,4,cBF,dat(cBF,sc.base),{grp:true,key:d=>MB.includes(d[0])});
-      ws.views=[{state:'frozen',xSplit:2,ySplit:t.hr,showGridLines:false}];ws.pageSetup.printTitlesRow=(t.hr-1)+':'+t.hr;xNote(ws,t.next,n,'金色底為「不提取」的重點年度。'+DISC);
+      ws.views=[{state:'frozen',xSplit:2,ySplit:t.hr,showGridLines:false}];ws.pageSetup.printTitlesRow=(t.hr-1)+':'+t.hr;
+      xNote(ws,t.next,n,'金色底為「不提取」的重點年度。「翻倍」欄標示退保發還金額首次達到已繳保費該倍數的年度。'+DISC);
     }
     /* 提取每年情況（上半部為提取用途規劃，下半部為每年情況） */
     if(sc.wd&&(has('plan')||has('w'))){
@@ -1367,7 +1527,8 @@
     const B=[];
     B.push({h:92,html:'<div class="pp-cards">'+[['保單貨幣',sc.cur||'—'],['投保年齡',(sc.base[0].age-sc.base[0].y)+' 歲'],['繳費方式',pay],['已繳總保費',fmt(lastB.prem)],['提取方案合共提取',sc.wd?fmt(sc.wd[sc.wd.length-1].cumW):'—']]
       .map((q,i)=>'<div class="'+(i>2?'hi':'')+'"><small>'+q[0]+'</small><b>'+esc(q[1])+'</b></div>').join('')+'</div>'});
-    if(has('b'))B.push(pBlk('不提取｜重點年度回報',pick(K0.concat(GV,[['退保發還金額','b','sv',x=>pc(fmt(x.sv),'b')]],RC)),sc.base.filter(x=>MB.includes(x.y))));
+    /* 不提取：退保發還金額在翻倍年度加上 ×2、×3… 標記 */
+    if(has('b'))B.push(pBlk('不提取｜重點年度回報',pick(K0.concat(GV,[['退保發還金額','b','sv',x=>pc((x.xm?'<small>×'+x.xm+'</small> ':'')+fmt(x.sv),'b')]],RC)),sc.base.filter(x=>MB.includes(x.y))));
     if(sc.wd&&has('plan')){
       B.push({title:'提取｜用途規劃',heads:['用途','年齡','保單年度','每年提取','提取年數','合共提取','提取後帳戶金額'],
         rows:sc.segs.map((s,i)=>{const st=sstat(sc,s);
@@ -1453,6 +1614,11 @@
   $('mBase').onclick=()=>{mode='base';render();};
   $('mWd').onclick=()=>{if(S().wd){mode='wd';render();}};
   $('sl').addEventListener('input',e=>{sel=rows()[+e.target.value].y;render();});
+  /* 上一年／下一年 */
+  const stepY=d=>{const rs=rows();let i=rs.findIndex(r=>r.y===sel);if(i<0)i=0;i=Math.min(rs.length-1,Math.max(0,i+d));sel=rs[i].y;render();};
+  $('yPrev').onclick=()=>stepY(-1);$('yNext').onclick=()=>stepY(1);
+  /* 翻倍年度：點擊跳到該年度 */
+  $('xmK').addEventListener('click',e=>{const b=e.target.closest('button[data-y]');if(b){sel=+b.dataset.y;render();}});
   /* 顯示事項：點擊加入或移出（同時影響數字卡及表格） */
   $('itK').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
     if(k==='*')ITEMS.forEach(i=>showK.add(i.k));else if(showK.has(k))showK.delete(k);else showK.add(k);
@@ -1463,7 +1629,7 @@
   const cpTitle=n=>(S().name||'儲蓄計劃')+'｜'+(isWd()?'提取':'不提取')+'｜'+n+(S().cur?'（'+S().cur+'）':'');
   $('tbCopy').onclick=()=>{
     if(!$('tb').querySelector('tr[data-y]')){alert('沒有可複製的年度。');return;}
-    copyOut(cpTitle(view==='key'?'重點年度回報':'逐年明細'),[{h:null,g:grid($('tb'))}]);
+    copyOut(cpTitle(view==='key'?'重點年度回報':'全部年度回報'),[{h:null,g:grid($('tb'))}]);
   };
   $('pt').addEventListener('change',e=>{const i=e.target.dataset.i,k=e.target.dataset.k;if(i===undefined)return;S().segs[i][k]=e.target.value;});
   $('pt').addEventListener('click',e=>{const d=e.target.dataset.sp;if(d!==undefined)splitSeg(+d);});
@@ -1477,9 +1643,12 @@
   $('cpl').addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;cp.ly=v;renderCmp();});
   $('cpp').addEventListener('change',renderCmp);
   $('cpCopy').onclick=()=>{
-    /* 每張表連同它上方的標題一併複製 */
-    const B=[];let h=null;
-    [...$('cpOut').children].forEach(el=>{if(el.classList.contains('cph'))h=el.textContent.replace(/\s+/g,' ').trim();else if(el.classList.contains('tw')){B.push({h,g:grid(el.querySelector('table'))});h=null;}});
+    /* 每張對比卡片：連同標題及表格一併複製 */
+    const B=[];
+    $('cpOut').querySelectorAll('.cpc').forEach(el=>{
+      const h=el.querySelector('.cph'),tb=el.querySelector('table');
+      if(tb)B.push({h:h?h.textContent.replace(/\s+/g,' ').trim():null,g:grid(tb)});
+    });
     if(!B.length){alert('沒有可複製的對比內容。');return;}
     copyOut('方案對比｜'+(byAge()?'同一年齡':'同一保單年度')+(cpRgLab()?'｜'+cpRgLab():''),B,'★ 為各方案中的最高值。');
   };
@@ -1541,7 +1710,7 @@
     /* 先換常用詞，再逐字轉換 */
     const PH=[['匯出','导出'],['滙出','导出'],['檔案','文件'],['甚麼','什么'],['自訂','自定义'],['相片','照片']];
     const T2S={};
-    ('計计 劃划 書书 報报 傳传 議议 體体 簡简 動动 讀读 種种 況况 對对 選选 擇择 檔档 數数 應应 欄栏 匯汇 滙汇 稱称 項项 個个 於于 會会 內内 點点 擊击 與与 顯显 單单 齡龄 為为 設设 這这 說说 適适 圖图 貨货 幣币 觀观 樂乐 舉举 詳详 細细 後后 發发 還还 額额 賠赔 償偿 現现 歲岁 當当 換换 複复 製制 見见 屬属 總总 兩两 張张 並并 標标 題题 頁页 開开 記记 處处 認认 負负 號号 檢检 測测 偵侦 組组 連连 遞递 許许 資资 價价 證证 預预 繳缴 費费 桿杆 該该 過过 黃黄 側侧 線线 響响 時时 樣样 規规 帳账 戶户 備备 註注 隨随 終终 結结 較较 麼么 間间 訂订 變变 進进 階阶 隱隐 據据 來来 診诊 斷断 問问 請请 創创 業业 實实 際际 約约 準准 沒没 掃扫 電电 頭头 務务 錯错 誤误 無无 輸输 餘余 學学 幾几 範范 圍围 儲储 險险 維维 從从 萬万 財财 長长 續续 載载 網网 絡络 試试 畫画 關关 閉闭 則则 確确 覽览 頂顶 橫横 寫写 機机 腦脑 敗败 構构 損损 鍵键 視视 積积 歸归 遠远 煥焕 紅红 '+
+    ('計计 劃划 書书 報报 傳传 議议 體体 簡简 動动 讀读 種种 況况 對对 選选 擇择 檔档 數数 應应 欄栏 匯汇 滙汇 稱称 項项 個个 於于 會会 內内 點点 擊击 與与 顯显 單单 齡龄 為为 設设 這这 說说 適适 圖图 貨货 幣币 觀观 樂乐 舉举 詳详 細细 後后 發发 還还 額额 賠赔 償偿 現现 歲岁 當当 換换 複复 製制 見见 屬属 總总 兩两 張张 並并 標标 題题 頁页 開开 記记 處处 認认 負负 號号 檢检 測测 偵侦 組组 連连 遞递 許许 資资 價价 證证 預预 繳缴 費费 桿杆 該该 過过 黃黄 側侧 線线 響响 時时 樣样 規规 帳账 戶户 備备 註注 隨随 終终 結结 較较 麼么 間间 訂订 變变 進进 階阶 隱隐 據据 來来 診诊 斷断 問问 請请 創创 業业 實实 際际 約约 準准 沒没 掃扫 電电 頭头 務务 錯错 誤误 無无 輸输 餘余 學学 幾几 範范 圍围 儲储 險险 維维 從从 萬万 財财 長长 續续 載载 網网 絡络 試试 畫画 關关 閉闭 則则 確确 覽览 頂顶 橫横 寫写 機机 腦脑 敗败 構构 損损 鍵键 視视 積积 歸归 遠远 煥焕 紅红 轉转 顏颜 躉趸 '+
      '壽寿 豐丰 環环 寶宝 愛爱 憂忧 龍龙 躍跃 國国 亞亚 聯联 華华 銀银 譽誉 鑽钻 榮荣 駿骏 禮礼 馬马 東东 風风 雲云 揚扬 領领 啟启 悅悦 貴贵 優优 穩稳 紀纪 樹树 滿满 飛飞 騰腾 護护 衛卫 鴻鸿 運运 達达 產产 權权 區区 級级 類类 經经 濟济 門门 醫医 療疗 養养 親亲 質质 靈灵 獲获 給给 億亿 圓圆 條条 參参 責责 顧顾 團团 專专 邊边 補补 蓋盖 別别 導导 讓让 將将 買买 賣卖 層层 塊块 歷历 簽签 職职 員员 師师 兒儿 孫孙')
       .split(' ').forEach(function(q){if(q.length===2)T2S[q[0]]=q[1];});
 
