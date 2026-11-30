@@ -1804,5 +1804,110 @@
     apply();
   })();
   </script>
+    <!-- ===== 補丁 1：移除年度數字卡部分、美化置頂快捷列、翻倍年度移到表格上方、重新設計方案對比表 ===== -->
+  <style>
+    /* ---------- 1. 移除：保單年度大標題、滑桿、數字卡、計算過程 ---------- */
+    #anaSec>.lead,#anaSec .sel,#sl,#tiles,#anaSec details.calc{display:none!important}
+    /* 表格不再需要「選中年度」的金色底及手形游標 */
+    #tb tbody tr.cur td{background:#fff!important}
+    #tb tbody tr.cur:nth-child(even) td{background:#fafbfd!important}
+    #tb tr.pick{cursor:default}
+
+    /* ---------- 2. 翻倍年度：移到年度回報表正上方，樣式收細 ---------- */
+    #xmK{margin:0 0 12px;gap:6px;padding:10px 12px;background:#fff8ec;border:1px solid #f0cd8a;border-radius:14px}
+    #xmK>span{color:#7a5312}
+    #xmK button,#xmK button.on{background:#fff;color:#141a2e;border-color:#f0cd8a;padding:3px 11px 3px 3px;font-size:12.5px}
+    #xmK button:hover{background:#fdefd3}
+    #xmK button.on small{color:#6c778c}
+    /* 表格內的 ×2、×3 標記：固定在數字右邊的位置，數字仍然對齊 */
+    #tb td.ct{position:relative;padding-right:56px}
+    #tb .xm{float:none;position:absolute;right:8px;top:50%;transform:translateY(-50%);margin:0}
+    /* 點擊翻倍年度後，表格內該行閃一下 */
+    @keyframes xfl{0%,60%{box-shadow:inset 0 0 0 999px rgba(232,163,61,.38)}100%{box-shadow:inset 0 0 0 999px rgba(232,163,61,0)}}
+    #tb tr.fl td{animation:xfl 1.8s ease-out}
+
+    /* ---------- 3. 置頂快捷列 ---------- */
+    .modebar{padding:8px;gap:8px 10px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);border:1px solid #e3e7f0;border-radius:18px;box-shadow:0 10px 28px rgba(20,26,46,.12)}
+    .tabs{background:#eef1f7;border-radius:12px;padding:4px}
+    .tabs button{border-radius:9px;padding:8px 18px}
+    .tabs button.on{background:#141a2e;color:#fff;box-shadow:0 3px 8px rgba(20,26,46,.28)}
+    .jump{gap:6px;padding-left:10px;border-left:1px solid #e3e7f0}
+    .jump button{gap:8px;padding:5px 14px 5px 5px;border-radius:99px;border:1px solid transparent;font-size:13.5px;font-weight:700;color:#6c778c}
+    .jump button:hover{background:#f6f8fc;border-color:#e3e7f0;color:#141a2e}
+    .jump button.on{background:#fff8ec;border-color:#f0cd8a;color:#141a2e;box-shadow:none}
+    .jump kbd{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:#eef1f7;color:#6c778c;font-size:12px;font-weight:800;line-height:1}
+    .jump button.on kbd{background:linear-gradient(145deg,#eeae48,#b9742a);color:#fff;box-shadow:0 3px 8px rgba(196,127,34,.4)}
+    .schbar{border-top-color:#e3e7f0}
+
+    /* ---------- 4. 方案對比表 ---------- */
+    .bar{display:none}
+    .cpc{border-radius:16px;border-color:#dfe4ee}
+    .cph{background:#141a2e;color:#fff;border-bottom:0;padding:11px 18px;font-size:15px}
+    .cph small{color:#c6ccdb}
+    /* 標題行：每個方案一個純色色塊（白字）；「提取」版本加斜紋以作區分 */
+    table.cmp thead th{background:#f1f4fa;color:#6c778c;font-size:12.5px;text-align:center;vertical-align:middle;padding:12px 14px;border-right:1px solid #fff;border-bottom:0}
+    table.cmp thead th:first-child{text-align:left;position:sticky;left:0;z-index:2}
+    table.cmp thead th.sh{background:var(--c);color:#fff;font-size:13.5px;font-weight:800;min-width:170px;max-width:230px;box-shadow:none}
+    table.cmp thead th.sh:has(.ty.w){background:repeating-linear-gradient(135deg,rgba(255,255,255,.16) 0 8px,rgba(255,255,255,0) 8px 16px),var(--c)}
+    table.cmp th.sh .ty{background:rgba(255,255,255,.24);color:#fff;border:0;padding:1px 10px;margin-top:5px}
+    table.cmp th.sh .ty.w{background:#fff;color:var(--c)}
+    /* 內容：數字置中、加大；隔行淺色；欄與欄之間有分隔線 */
+    table.cmp tbody tr td{text-align:center;vertical-align:middle;font-size:16px;font-weight:700;color:#141a2e;padding:13px 14px;border-right:1px solid #e9edf5;border-bottom:1px solid #e9edf5}
+    table.cmp tbody tr:nth-child(even) td{background:#fafbfd}
+    table.cmp tbody tr:hover td{background:#f3f6fc}
+    table.cmp tbody tr td:first-child{text-align:left;font-size:14px;font-weight:800;background:#f1f4fa;border-right:2px solid #c9d1e0}
+    table.cmp tbody tr td:last-child{border-right:0}
+    table.cmp tbody tr td small{display:inline-block;margin-top:2px;font-size:12px}
+    /* 最高值：金色框＋圓形星號 */
+    table.cmp tbody tr td.best{background:#fff6e0!important;color:#7a5312;font-weight:800;box-shadow:inset 0 0 0 2px #e8a33d}
+    .bst{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-right:3px;border-radius:50%;background:linear-gradient(145deg,#eeae48,#b9742a);color:#fff;font-size:10px;vertical-align:2px}
+    table.cmp tbody tr td.df{font-size:13.5px;font-weight:600;color:#6c778c;background:#f6f8fc}
+    @media(max-width:600px){
+      table.cmp thead th.sh{min-width:128px}
+      table.cmp tbody tr td{font-size:14.5px;padding:11px 10px}
+      .jump{padding-left:6px}
+      .jump button{padding:5px 11px 5px 5px}
+    }
+  </style>
+  <script>
+  (function(){
+    var $id=function(i){return document.getElementById(i);};
+
+    /* 快捷列：移除「悲觀／樂觀」及「年度回報表」（後者現在與「回報分析」是同一位置），並按目前可見的按鈕重新編號 */
+    var jump=$id('jump');
+    ['scSec','tbSec'].forEach(function(id){var b=jump.querySelector('[data-j="'+id+'"]');if(b)b.remove();});
+    function renum(){
+      var n=0;
+      [].forEach.call(jump.children,function(b){
+        var k=b.querySelector('kbd'),v=b.classList.contains('hide')?'':String(++n);
+        if(b.dataset.key!==v)b.dataset.key=v;
+        if(k&&k.textContent!==v)k.textContent=v;
+      });
+    }
+    renum();
+    new MutationObserver(renum).observe(jump,{attributes:true,subtree:true,attributeFilter:['class']});
+
+    /* 翻倍年度：移到年度回報表正上方；點擊後捲到表格內該年度並閃一下 */
+    var xm=$id('xmK'),bar=$id('tbSec');
+    if(xm&&bar)bar.insertAdjacentElement('afterend',xm);
+    xm.addEventListener('click',function(e){
+      var b=e.target.closest('button[data-y]');if(!b)return;
+      var tr=document.querySelector('#tb tr[data-y="'+b.dataset.y+'"]');if(!tr)return;
+      tr.classList.add('fl');
+      tr.scrollIntoView({behavior:'smooth',block:'nearest'});
+    });
+
+    /* 更新說明文字 */
+    var n1=document.querySelector('#anaSec .tw.tall + .note');
+    if(n1)n1.innerHTML='在上方「顯示事項」點擊，可選擇下表顯示哪些欄位。<br>「×2、×3…」標示退保發還金額首次達到已繳保費 2 倍、3 倍…的年度（只適用於「不提取」）；「重點年度」會自動加入 ×2 至 ×10 的翻倍年度，點擊表格上方的翻倍年度可跳到該行。';
+    var l2=document.querySelector('#cmpSec .lead');
+    if(l2)l2.textContent='每個方案一欄，左右對照；欄頂顏色代表方案。';
+    var n2=document.querySelector('#cmpSec > .note');
+    if(n2)n2.innerHTML='★ 及金色框為各方案中的最高值；欄頂有斜紋的是「提取」版本。只比較兩個方案時，最右一欄顯示兩者相差。<br>「每個數字一張表」適合看每個方案隨時間的變化；「每個時間點一張表」適合集中看某一年各方案的全部數字。';
+
+    /* 如已有方案（例如切換語言後），重新繪製一次 */
+    try{if(typeof schemes!=='undefined'&&schemes.length)render();}catch(e){}
+  })();
+  </script>
   </body>
   </html>
