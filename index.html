@@ -31,7 +31,7 @@
     main{padding:0 16px 20px;margin-top:-64px;position:relative;z-index:2}
 
     /* ---------- 卡片 ---------- */
-    section{background:#fff;border-radius:22px;border:1px solid #e6e9f2;box-shadow:0 1px 2px rgba(20,26,46,.04),0 12px 32px rgba(20,26,46,.08);padding:28px;margin-bottom:22px;scroll-margin-top:130px}
+    section{background:#fff;border-radius:22px;border:1px solid #e6e9f2;box-shadow:0 1px 2px rgba(20,26,46,.04),0 12px 32px rgba(20,26,46,.08);padding:28px;margin-bottom:22px;scroll-margin-top:80px}
 
     /* ---------- 標題 ---------- */
     /* 大標題：下方分隔線左端有一段金色粗線；左邊金色方塊；右邊英文副題 */
@@ -84,7 +84,6 @@
     .chips button:hover{border-color:var(--gold);background:var(--cream)}
     .chips button:active{transform:scale(.97)}
     .chips button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-    #cpv button{border-width:2px}
     #cpk button.on,#xpS button.on{background:var(--gold-d);border-color:var(--gold-d)}
     #itK button.on,#xpK button.on{background:var(--teal);border-color:var(--teal)}
     /* 多選一的切換鈕 */
@@ -93,10 +92,11 @@
     .seg button.on{background:var(--navy);color:#fff;box-shadow:0 2px 6px rgba(20,26,46,.25)}
     .seg button:disabled{opacity:.4;cursor:not-allowed}
 
-    /* ---------- 置頂導覽：上面切換方案，下面切換「不提取／提取」 ---------- */
-    .modebar{position:-webkit-sticky;position:sticky;top:0;z-index:30;margin-bottom:22px}
-    .schbar,.tabs{background:rgba(236,239,246,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 22px rgba(20,26,46,.12)}
-    .schbar{display:flex;align-items:center;gap:4px;padding:5px;margin-bottom:6px}
+    /* ---------- 置頂導覽：一層；左邊切換方案，右邊小切換「不提取／提取」 ---------- */
+    .modebar{position:-webkit-sticky;position:sticky;top:0;z-index:30;margin-bottom:22px;display:flex;align-items:center;gap:8px;padding:6px;background:#eceff6;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 22px rgba(20,26,46,.14);transition:opacity .25s,transform .25s}
+    /* 捲動到「方案對比」時隱藏（對比有自己的方案選擇） */
+    .modebar.off{opacity:0;transform:translateY(-12px);pointer-events:none}
+    .schbar{display:flex;align-items:center;gap:4px;flex:1;min-width:0}
     .schbar>span{flex:none;font-size:12px;font-weight:700;letter-spacing:1px;color:var(--mut);padding:0 8px 0 10px;border-right:1px solid #d5dbe8;margin-right:4px}
     .schbar .chips{position:relative;margin:0;flex:1;min-width:0;gap:4px;flex-wrap:nowrap;align-items:center;overflow-x:auto;-webkit-overflow-scrolling:touch}
     /* 方案按鈕本身透明、無邊框；目前方案由深藍色滑塊標示 */
@@ -105,10 +105,11 @@
     /* 深藍色滑塊：蓋在目前方案的按鈕上面，自己顯示方案名稱（白字），在按鈕之間平滑滑動 */
     .ind{position:absolute;left:0;top:0;z-index:2;width:0;height:0;padding:0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;border-radius:10px;background:#141a2e;color:#fff;font-size:14px;font-weight:600;box-shadow:0 2px 8px rgba(20,26,46,.28);pointer-events:none;opacity:0;transition:transform .45s cubic-bezier(.3,.8,.2,1),width .45s cubic-bezier(.3,.8,.2,1),opacity .3s}
     .ind.vis{opacity:1}
-    .tabs{display:flex;gap:4px;padding:5px}
-    .tabs button{flex:1;border:0;background:transparent;padding:10px;border-radius:10px;font-size:15px;font-weight:700;letter-spacing:1px;color:var(--mut);cursor:pointer;font-family:inherit;transition:.2s}
-    .tabs button.on{background:linear-gradient(135deg,#0c1322,#2a3252);color:#fff;box-shadow:0 4px 12px rgba(20,26,46,.28),inset 0 -3px 0 var(--gold)}
-    .tabs button:disabled{opacity:.35;cursor:not-allowed}
+    /* 不提取／提取：小型切換，放在方案右邊 */
+    .tabs{flex:none;display:flex;gap:2px;padding:3px;background:#dfe4ee;border-radius:10px}
+    .tabs button{border:0;background:transparent;padding:7px 16px;border-radius:8px;font-size:14px;font-weight:700;color:var(--mut);cursor:pointer;font-family:inherit;white-space:nowrap;transition:.2s}
+    .tabs button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(20,26,46,.18),inset 0 -2px 0 var(--gold)}
+    .tabs button:disabled{opacity:.45;cursor:not-allowed}
 
     /* ---------- 回報分析 ---------- */
     .itbar{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;font-size:13px}
@@ -176,9 +177,25 @@
     #mpTb select{font-size:12px;padding:5px 6px;max-width:150px}
 
     /* ---------- 方案對比 ---------- */
-    /* 對比設定的三個步驟：白底，左邊金色粗線，深藍膠囊標籤 */
-    .cstep{border:1px solid var(--line);border-radius:14px;padding:14px 16px 4px;margin-bottom:12px;background:#fff;box-shadow:inset 4px 0 0 var(--gold)}
-    .cstep .chips,.cstep .row{margin-bottom:10px}
+    /* 對比設定：小標題＋分隔線，不再用內層卡片；收起時標題顯示摘要 */
+    #cpSm{margin-left:10px;font-weight:400;color:var(--mut)}
+    #cpSet summary em{float:right;font-style:normal;font-size:12px;color:var(--gold-d)}
+    #cpSet summary em::after{content:"修改"}
+    #cpSet[open] summary em::after{content:"收起"}
+    .cset{padding:14px 0 4px;border-top:1px solid var(--line)}
+    .cset .row{margin-bottom:10px}
+    /* 比較方案：每個方案一行 */
+    .cplist{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+    .cprow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+    .cprow i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}
+    .cprow b{flex:1;min-width:140px;font-size:14px;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .cprow button{flex:none;min-width:84px;border:1.5px solid var(--line2);background:#fff;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer;font-family:inherit;transition:.15s}
+    .cprow button.on{background:var(--c);border-color:var(--c);color:#fff}
+    .cprow .na{flex:none;min-width:84px;text-align:center;font-size:12px;color:#b3bccb}
+    /* 比較數字：分組 */
+    .cpg{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+    .cpg>span{flex:none;width:64px;padding-top:7px;font-size:12px;font-weight:700;color:var(--mut)}
+    .cpg .chips{margin:0}
     .sl{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:10px}
     .sl b{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:1px;color:var(--gold2);background:var(--navy);padding:3px 11px;border-radius:99px;margin-right:8px}
     .sl small{font-weight:400;color:var(--mut)}
@@ -219,8 +236,11 @@
       table.cmp thead th.sh{min-width:110px}
       .schbar>span{display:none}
       .schbar .chips button{padding:8px 12px}
+      .modebar{flex-wrap:wrap}.schbar{flex-basis:100%}.tabs{flex:1}.tabs button{flex:1;padding:6px}
       .itbar{flex-direction:column;gap:4px}
       .itbar>span{padding-top:0}
+      .cpg{flex-direction:column;gap:4px}
+      .cpg>span{width:auto;padding-top:0}
     }
 
     /* ===== PDF 範本（畫面外渲染；直向 794×1123px，橫向 1123×794px）：與原版相同，請勿改動尺寸 ===== */
@@ -295,7 +315,7 @@
           </div>
           <div class="sl"><b>部分</b>匯出哪些部分？<small>（點擊加入或移出）</small></div>
           <div class="chips" id="xpS"></div>
-          <div class="sl"><b>事項</b>表格包含哪些事項？<small>（保單年度及年齡必定包含；各表格只顯示其原有而又被選中的事項。方案對比的數字跟隨「對比設定」第二步）</small></div>
+          <div class="sl"><b>事項</b>表格包含哪些事項？<small>（保單年度及年齡必定包含；各表格只顯示其原有而又被選中的事項。方案對比的數字跟隨「對比設定」所選的數字）</small></div>
           <div class="chips" id="xpK"></div>
           <div class="row"><button class="btn" id="xlAll">全選</button><button class="btn" id="xpSame">跟隨畫面所選事項</button><button class="btn gold" id="xlGo">⬇ 匯出</button><button class="btn" id="xlX">取消</button></div>
         </div>
@@ -312,7 +332,7 @@
     </section>
 
     <div id="app" class="hide">
-      <!-- 置頂導覽：上面一列切換方案（多於一個方案時顯示），下面一列切換「不提取／提取」 -->
+      <!-- 置頂導覽：左邊切換方案（多於一個方案時顯示），右邊切換「不提取／提取」 -->
       <div class="modebar">
         <div class="schbar hide" id="schBar"><span>查看方案</span><div class="chips" id="sch2"></div></div>
         <div class="tabs"><button id="mBase" class="on">不提取</button><button id="mWd">提取</button></div>
@@ -351,10 +371,11 @@
       <section id="cmpSec" class="hide">
         <div class="chead"><span class="num">4</span><h2>方案對比<i>COMPARISON</i></h2><button class="btn" id="cpCopy">複製對比</button></div>
         <p class="lead">每個方案一欄，左右對照。</p>
-        <details class="kset" open style="margin:0 0 16px"><summary>⚙ 對比設定（設定好後可收起）</summary>
-          <div class="cstep"><div class="sl"><b>第一步</b>比較哪些方案？<small>（點擊加入或移出，最少兩個）</small></div><div class="chips" id="cpv"></div></div>
-          <div class="cstep"><div class="sl"><b>第二步</b>比較甚麼數字？<small>（可多選）</small></div><div class="chips" id="cpk"></div></div>
-          <div class="cstep" style="margin-bottom:0"><div class="sl"><b>第三步</b>看哪些時間點？</div>
+        <!-- 對比設定：預設收起，標題顯示目前設定的摘要；想預設展開可在 details 加上 open -->
+        <details class="kset" id="cpSet" style="margin:0 0 16px"><summary>⚙ 對比設定<span id="cpSm"></span><em></em></summary>
+          <div class="cset"><div class="sl">比較方案<small>（最少選兩個）</small></div><div class="cplist" id="cpv"></div></div>
+          <div class="cset"><div class="sl">比較數字<small>（可多選）</small></div><div id="cpk"></div></div>
+          <div class="cset"><div class="sl">時間點</div>
             <div class="row">
               <div class="seg" id="cpb"><button data-v="y" class="on">同一保單年度</button><button data-v="a">同一年齡</button></div>
               <div class="seg" id="cpr"><button data-v="pick" class="on">自訂</button><button data-v="5">每 5 年</button><button data-v="10">每 10 年</button><button data-v="all">每一年</button></div>
@@ -414,6 +435,15 @@
     new MutationObserver(function(){if(ind.parentNode!==nav)move();}).observe(nav,{childList:true});
     /* 視窗大小或方向改變時，重新對齊滑塊 */
     window.addEventListener('resize',function(){if(ind.parentNode===nav)move();});
+  })();
+  </script>
+
+  <script>
+  /* ===== 捲動到「方案對比」時隱藏置頂欄（對比部分有自己的方案選擇，置頂欄在那裏沒有作用） ===== */
+  (function(){
+    const bar=document.querySelector('.modebar'),cmp=document.getElementById('cmpSec');
+    function chk(){const r=cmp.getBoundingClientRect();bar.classList.toggle('off',!cmp.classList.contains('hide')&&r.top<70&&r.bottom>140);}
+    window.addEventListener('scroll',chk,{passive:true});window.addEventListener('resize',chk);
   })();
   </script>
 
@@ -710,6 +740,8 @@
     const cm=t0.match(/保[單单][貨货][幣币][:：]([\u4e00-\u9fa5]{1,3}元)/);sc.cur=cm?cm[1]:'';
     const nm=t0.match(/([\u4e00-\u9fa5\w]{2,24}(?:計劃|计划)（[^）]{1,10}）)/);
     if(nm)sc.name=nm[1].replace(/^.*(有限公司|說明文件|说明文件)/,'');
+    /* 檔名是一串編碼（UUID）而又讀不到計劃名稱時，改用「方案 A／B／C」 */
+    if(/^[0-9a-f]{8}-[0-9a-f-]{20,}$/i.test(sc.name))sc.name='方案 '+String.fromCharCode(65+schemes.length%26);
     let info=`結果：${sc.name}｜不提取 ${sc.base.length} 個年度`;
     let wd=sR.length?parseWS(modal(sR),sc.base,sc.hasG):null;
     if(!wd&&auto){
@@ -932,10 +964,11 @@
   }
 
   /* ---------- 方案對比（每個方案一欄；可選「每個數字一張表」或「每個時間點一張表」） ---------- */
+  /* 同一方案的「不提取」和「提取」用同一種顏色（顏色只代表方案身份） */
   function variants(all){
-    const v=[];let n=0;
-    schemes.forEach((s,i)=>{const nm=(i+1)+'. '+(s.name||'方案');
-      [['b','不提取',s.base],['w','提取',s.wd]].forEach(q=>{if(!q[2])return;const c=PAL[n++%PAL.length];
+    const v=[];
+    schemes.forEach((s,i)=>{const nm=(i+1)+'. '+(s.name||'方案'),c=PAL[i%PAL.length];
+      [['b','不提取',s.base],['w','提取',s.wd]].forEach(q=>{if(!q[2])return;
         if(all||s.cmp[q[0]])v.push({si:i,k:q[0],l:nm,t:q[1],rows:q[2],c});});});
     return v;
   }
@@ -995,19 +1028,27 @@
     }
     return h;
   }
+  /* 比較數字的分組（與回報分析表的分組一致） */
+  const CG=[['基本',['prem','cumW']],['保單價值',['sv','gcv','ng','db']],['回報分析',['total','mult','simple','irr']]];
   function renderCmp(){
     const A=variants(true);$('cmpSec').classList.toggle('hide',A.length<2);if(A.length<2)return;
-    $('cpv').innerHTML=A.map(v=>{const on=schemes[v.si].cmp[v.k];
-      return`<button data-si="${v.si}" data-k="${v.k}" style="${on?`background:${v.c};border-color:${v.c};color:#fff`:`border-color:${v.c};color:${v.c}`}">${on?'✓ ':''}${esc(v.l)}｜${v.t}</button>`;}).join('');
-    $('cpk').innerHTML=MET.map(m=>`<button data-k="${m.k}" class="${cp.K.includes(m.k)?'on':''}">${cp.K.includes(m.k)?'✓ ':''}${m.n}</button>`).join('');
+    /* 比較方案：每個方案一行，右邊勾選不提取／提取 */
+    $('cpv').innerHTML=schemes.map((s,i)=>{
+      const ck=(k,t,ok)=>ok?`<button data-si="${i}" data-k="${k}" class="${s.cmp[k]?'on':''}">${s.cmp[k]?'✓ ':''}${t}</button>`:`<span class="na">沒有${t}</span>`;
+      return`<div class="cprow" style="--c:${PAL[i%PAL.length]}"><i></i><b>${i+1}. ${esc(s.name||'方案')}</b>${ck('b','不提取',true)}${ck('w','提取',!!s.wd)}</div>`;}).join('');
+    /* 比較數字：分組顯示 */
+    $('cpk').innerHTML=CG.map(g=>`<div class="cpg"><span>${g[0]}</span><div class="chips">${g[1].map(k=>{const m=MET.find(x=>x.k===k),on=cp.K.includes(k);
+      return`<button data-k="${k}" class="${on?'on':''}">${on?'✓ ':''}${m.n}</button>`;}).join('')}</div></div>`).join('');
     [...$('cpb').children].forEach(b=>b.classList.toggle('on',b.dataset.v===cp.by));
     [...$('cpl').children].forEach(b=>b.classList.toggle('on',b.dataset.v===cp.ly));
     [...$('cpr').children].forEach(b=>{b.classList.toggle('on',b.dataset.v===cp.rg);if(b.dataset.v==='5'||b.dataset.v==='10')b.textContent='每 '+b.dataset.v+(byAge()?' 歲':' 年');if(b.dataset.v==='all')b.textContent=byAge()?'每一歲':'每一年';});
     $('cpp').classList.toggle('hide',cp.rg!=='pick');$('cpp').placeholder=byAge()?'輸入歲數，例如 40,50,60,65':'輸入保單年度，例如 10,20,30';
     const V=variants(),P=cpPts(),K=cpMets(),out=$('cpOut');
-    if(V.length<2){out.innerHTML='<div class="note">請在第一步選擇最少兩個方案。</div>';return;}
-    if(!K.length){out.innerHTML='<div class="note">請在第二步選擇最少一個要比較的數字。</div>';return;}
-    out.innerHTML=cmpHtml(K,V,P)||'<div class="note">請在第三步輸入要比較的'+(byAge()?'歲數':'保單年度')+'。</div>';
+    /* 收起時在標題顯示目前設定的摘要 */
+    $('cpSm').textContent=V.length+' 個方案 · '+K.length+' 項數字 · '+(byAge()?'年齡 ':'保單年度 ')+(cp.rg==='pick'?(P.join('、')||'未設定'):cpRgLab());
+    if(V.length<2){out.innerHTML='<div class="note">請在「對比設定」選擇最少兩個方案。</div>';return;}
+    if(!K.length){out.innerHTML='<div class="note">請在「對比設定」選擇最少一個要比較的數字。</div>';return;}
+    out.innerHTML=cmpHtml(K,V,P)||'<div class="note">請在「對比設定」輸入要比較的'+(byAge()?'歲數':'保單年度')+'。</div>';
   }
 
   /* ---------- 悲觀／樂觀情景 ---------- */
@@ -1054,6 +1095,8 @@
     if(document.activeElement!==$('name'))$('name').value=sc.name;
     const rs=rows();let i=rs.findIndex(r=>r.y>=sel);if(i<0)i=rs.length-1;sel=rs[i].y;
     $('mBase').classList.toggle('on',mode==='base');$('mWd').classList.toggle('on',mode==='wd');$('mWd').disabled=!sc.wd;
+    /* 此方案沒有提取版本時，按鈕直接寫明「無提取」，不只是變灰 */
+    $('mWd').textContent=sc.wd?'提取':'無提取';
     $('sl').max=rs.length-1;$('sl').value=i;
     const r=rs[i];$('yr').textContent='保單年度 '+r.y;$('ag').textContent=r.age+' 歲';
     tiles(r);renderSegs();table();renderCmp();renderScn();
