@@ -1,7 +1,3 @@
-id: proposal-return-analysis
-name: 計劃書回報分析（修正版）
-type: html
-content: |-
   <!DOCTYPE html>
   <html lang="zh-HK">
   <head>
@@ -1235,30 +1231,6 @@ content: |-
     /* 快速跳轉：目標部分沒有顯示時隱藏對應按鈕（「悲觀／樂觀」除外，點擊時會自動開啟） */
     $('jump').querySelectorAll('button').forEach(b=>b.classList.toggle('hide',b.dataset.j!=='scSec'&&$(b.dataset.j).classList.contains('hide')));
   }
-
-  /* ---------- Excel ---------- */
-  const X={navy:'FF0F172A',gold:'FFB45309',teal:'FF0F766E',blue:'FF1D4ED8',soft:'FFFFFBEB',key:'FFFEF3C7',zeb:'FFF8FAFC',ln:'FFD5DCE6',wh:'FFFFFFFF',mut:'FF64748B',rose:'FF9F1239'};
-  const GR={A:{n:'基本資料',d:X.navy,l:'FFE2E8F0'},D:{n:'提取安排',d:X.blue,l:'FFDBEAFE'},B:{n:'保單價值',d:X.teal,l:'FFCCFBF1'},C:{n:'回報分析',d:X.gold,l:'FFFEF3C7'}};
-  /* 摘要提取表：每個提取時段的底色 */
-  const BAND=['FFFDE68A','FFBAE6FD','FFE9D5FF','FFBBF7D0','FFFECDD3','FFFED7AA'];
-  const FN='Arial';
-  const fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
-  const bd={style:'thin',color:{argb:X.ln}},BD={top:bd,left:bd,bottom:bd,right:bd};
-  const wbd={style:'medium',color:{argb:X.wh}},WB={left:wbd,right:wbd};
-  const NF={n:'#,##0;[Red]-#,##0',p:'0.00%;[Red]-0.00%',x:'0.00"倍";[Red]-0.00"倍"'};
-  function xInit(ws,title,sub,ncol,w,tab){
-    for(let i=1;i<=ncol;i++)ws.getColumn(i).width=w||15;
-    ws.mergeCells(1,1,1,ncol);let c=ws.getCell(1,1);c.value=title;c.font={name:FN,bold:true,size:18,color:{argb:X.wh}};c.fill=fill(X.navy);c.alignment={vertical:'middle',indent:1};ws.getRow(1).height=38;
-    ws.mergeCells(2,1,2,ncol);c=ws.getCell(2,1);c.value=sub;c.font={name:FN,size:10,bold:true,color:{argb:X.wh}};c.fill=fill(X.gold);c.alignment={vertical:'middle',indent:1};ws.getRow(2).height=22;
-    ws.getRow(3).height=8;
-    ws.pageSetup={orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:0.4,right:0.4,top:0.5,bottom:0.5,header:0.2,footer:0.2}};
-    ws.headerFooter.oddFooter='&C第 &P 頁，共 &N 頁';
-    ws.properties.tabColor={argb:tab||X.navy};
-  }
-  function xCards(ws,r,cards,span){
-    cards.forEach((q,i)=>{const c1=i*span+1,c2=c1+span-1;
-      [0,1].forEach(d=>{if(c2>c1)ws.mergeCells(r+d,c1,r+d,c2);const c=ws.getCell(r+d,c1);c.value=q[d];c.fill=fill(X.soft);c.border=WB;c.alignment={horizontal:'center',vertical:'middle'};
-        c.font=d?{name:FN,bold:true,
 
   /* ---------- Excel ---------- */
   const X={navy:'FF0F172A',gold:'FFB45309',teal:'FF0F766E',blue:'FF1D4ED8',soft:'FFFFFBEB',key:'FFFEF3C7',zeb:'FFF8FAFC',ln:'FFD5DCE6',wh:'FFFFFFFF',mut:'FF64748B',rose:'FF9F1239'};
