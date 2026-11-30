@@ -2000,5 +2000,100 @@
     if(n2)n2.textContent='👑 為同一年度各方案中的最高值；欄頂有斜紋的是「提取」版本。';
   })();
   </script>
+    <!-- ===== 補丁 v4：① 手動輸入按鍵 ② 「查看情況」獨立一行 ③ 對比設定按鍵 ④ 方案對比標題框 ===== -->
+  <style>
+    /* ---------- 1. 「手動輸入」按鍵 ---------- */
+    #mpOpen{display:inline-flex;align-items:center;gap:9px;padding:6px 18px 6px 6px;border-radius:99px;border:1px solid #f0cd8a;background:linear-gradient(180deg,#fff,#fff8ec);color:#141a2e;font-size:14px;font-weight:700;letter-spacing:1px;box-shadow:0 3px 10px rgba(196,127,34,.16)}
+    #mpOpen::before{content:"✎";display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:linear-gradient(145deg,#eeae48,#b9742a);color:#fff;font-size:15px;letter-spacing:0;box-shadow:0 3px 8px rgba(196,127,34,.35)}
+    #mpOpen:hover{background:#fdefd3;border-color:#e8a33d;color:#141a2e;transform:translateY(-1px)}
+
+    /* ---------- 2. 置頂列：第一行快速跳轉；「查看方案」「查看情況」各佔一行 ---------- */
+    section{scroll-margin-top:176px}
+    .th-bar{scroll-margin-top:176px}
+    .jump{flex:1 1 100%;padding-left:0;border-left:0}
+    .mdrow{display:flex;align-items:center;gap:10px;flex:1 1 100%;min-width:0;padding-top:8px;border-top:1px solid #e3e7f0;transition:opacity .25s}
+    .mdrow>span{flex:none;font-size:12px;font-weight:700;letter-spacing:1px;color:#6c778c;padding:0 8px 0 10px;border-right:1px solid #d5dbe8}
+    .mdrow .tabs{background:#eef1f7;border-radius:12px;padding:4px;gap:4px}
+    .mdrow .tabs button{display:inline-flex;align-items:center;gap:7px;padding:7px 18px;border-radius:9px}
+    .mdrow .tabs button::before{content:"";width:8px;height:8px;border-radius:50%;background:#c9d1e0}
+    #mBase.on{background:#0f766e;color:#fff;box-shadow:0 3px 8px rgba(15,118,110,.35)}
+    #mWd.on{background:#1d4ed8;color:#fff;box-shadow:0 3px 8px rgba(29,78,216,.35)}
+    .mdrow .tabs button.on::before{background:#fff}
+    .mdhint{flex:1;min-width:0;font-size:12.5px;color:#6c778c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    /* 捲動到「方案對比」時，整行變淡 */
+    .modebar.incmp .mdrow{opacity:.35;pointer-events:none}
+    .modebar.incmp .mdrow .tabs{opacity:1}
+
+    /* ---------- 3. 「對比設定」按鍵 ---------- */
+    #cpSm{display:none!important}
+    #cpSet{background:transparent;border:0;padding:0;border-radius:0}
+    #cpSet>summary{list-style:none;display:inline-flex;align-items:center;gap:10px;padding:6px 16px 6px 6px;border-radius:99px;background:linear-gradient(135deg,#0c1322,#2a3252);color:#fff;font-size:14px;font-weight:700;letter-spacing:1.5px;box-shadow:0 6px 16px rgba(20,26,46,.25);transition:.15s;-webkit-user-select:none;user-select:none}
+    #cpSet>summary::-webkit-details-marker{display:none}
+    #cpSet>summary:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(20,26,46,.3)}
+    #cpSet>summary .ic{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:linear-gradient(145deg,#eeae48,#b9742a);color:#fff;box-shadow:0 3px 8px rgba(196,127,34,.45)}
+    #cpSet summary em{float:none;font-size:12px;font-weight:600;letter-spacing:0;color:#f3cf8a;padding-left:10px;border-left:1px solid rgba(255,255,255,.25)}
+    #cpSet summary em::after{content:"修改 ▾"}
+    #cpSet[open] summary em::after{content:"收起 ▴"}
+    #cpSet[open]{background:#f6f8fc;border:1px solid #e3e7f0;border-radius:20px;padding:14px 16px 6px}
+    #cpSet[open]>summary{margin-bottom:14px}
+
+    /* ---------- 4. 方案對比：欄頂標題框，提高對比度 ---------- */
+    /* 方案名稱：白色標題框＋深色字 */
+    table.cx thead tr th.hd .hn{display:block;overflow:visible;-webkit-line-clamp:unset;background:#fff;color:#141a2e;color:color-mix(in srgb,var(--c) 30%,#141a2e);border-radius:11px;padding:9px 10px;font-size:14.5px;line-height:1.45;box-shadow:0 4px 12px rgba(12,19,34,.22)}
+    /* 不提取／提取 標籤：實色底 */
+    table.cx thead tr th.hd .ht{margin-top:9px;font-size:12px;font-weight:800;letter-spacing:2px;padding:3px 14px 3px 16px;background:#141a2e;color:#fff;border:1.5px solid rgba(255,255,255,.75);box-shadow:0 2px 6px rgba(12,19,34,.25)}
+    table.cx thead tr th.hd.w .ht{background:#fff;color:#141a2e;color:color-mix(in srgb,var(--c) 55%,#141a2e);border-color:#fff}
+    /* 繳費年期及保費：深色半透明底 */
+    table.cx thead tr th.hd .hm{margin-top:9px;padding:5px 8px;border-top:0;border-radius:8px;background:rgba(12,19,34,.38);color:#fff;font-size:12.5px;font-weight:700}
+    /* 第二行（單利／IRR 複利等）：字色加深 */
+    table.cx thead tr th.sb{color:#141a2e;color:color-mix(in srgb,var(--c) 55%,#141a2e);font-size:12.5px;font-weight:800;background:linear-gradient(rgba(255,255,255,.72),rgba(255,255,255,.72)),var(--c)}
+
+    @media(max-width:600px){
+      .mdrow>span{padding-left:4px}
+      .mdrow .tabs button{padding:7px 12px}
+      table.cx thead tr th.hd .hn{font-size:13px;padding:7px 8px}
+    }
+  </style>
+  <script>
+  (function(){
+    var $id=function(i){return document.getElementById(i);};
+
+    /* 1. 手動輸入按鍵：縮短文字（完整說明放在提示內） */
+    var mp=$id('mpOpen');
+    if(mp){mp.textContent='手動輸入';mp.title='讀取不到或數字不對時，可手動對應欄位';}
+
+    /* 2. 「不提取／提取」移到獨立一行「查看情況」，並附一句說明 */
+    var bar=document.querySelector('.modebar'),tabs=bar&&bar.querySelector('.tabs');
+    if(bar&&tabs){
+      var row=document.createElement('div');row.className='mdrow';
+      var lb=document.createElement('span');lb.textContent='查看情況';row.appendChild(lb);
+      row.appendChild(tabs);
+      var hint=document.createElement('small');hint.className='mdhint';row.appendChild(hint);
+      bar.appendChild(row);
+      var b=$id('mBase'),w=$id('mWd');
+      var upd=function(){
+        var t=w.disabled?'此方案的建議書沒有提取安排，只可查看「不提取」':
+              b.classList.contains('on')?'保單期間不提取現金，讓保單價值一直滾存':'按建議書的安排，定期從保單提取現金';
+        if(hint.textContent!==t)hint.textContent=t;
+      };
+      upd();
+      var ob=new MutationObserver(upd);
+      [b,w].forEach(function(x){ob.observe(x,{attributes:true,attributeFilter:['class','disabled']});});
+    }
+
+    /* 3. 對比設定：改為有圖示的按鍵（保留 #cpSm 及 em，原有程式仍會使用） */
+    var s=document.querySelector('#cpSet>summary');
+    if(s){
+      var sm=$id('cpSm'),em=s.querySelector('em');
+      var ic=document.createElement('span');ic.className='ic';
+      ic.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.4"/><circle cx="8" cy="17" r="2.4"/></svg>';
+      var tx=document.createElement('span');tx.textContent='對比設定';
+      s.textContent='';
+      s.appendChild(ic);s.appendChild(tx);
+      if(sm)s.appendChild(sm);
+      if(em)s.appendChild(em);
+    }
+  })();
+  </script>
   </body>
   </html>
