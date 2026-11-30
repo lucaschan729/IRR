@@ -1909,5 +1909,81 @@
     try{if(typeof schemes!=='undefined'&&schemes.length)render();}catch(e){}
   })();
   </script>
+    <!-- ===== 補丁 2：移除翻倍年度列及說明、部分編號按實際顯示順序排列、方案對比改為簡潔風格 ===== -->
+  <style>
+    /* ---------- 1. 移除表格上方的翻倍年度列 ---------- */
+    #xmK{display:none!important}
+
+    /* ---------- 2. 方案對比：白底、細線、數字靠右對齊 ---------- */
+    /* 比較結果摘要 */
+    .cwin{background:#fff;color:#141a2e;border:1px solid #e6e9f2;border-radius:16px;padding:20px 22px 22px;margin-bottom:18px;box-shadow:none}
+    .cwh{font-size:13px;font-weight:700;letter-spacing:1px;color:#6c778c;margin-bottom:16px}
+    .cwh small{color:#9aa5b8;font-size:12px}
+    .cwg{gap:18px 22px}
+    .cwc{background:none;border:0;border-top:2px solid var(--c);border-radius:0;padding:12px 0 0}
+    .cwc small{color:#6c778c;font-size:12px;letter-spacing:.5px}
+    .cwc b{color:#141a2e;font-size:24px;font-weight:800;letter-spacing:-.3px;margin:2px 0}
+    .cwc span{color:#6c778c;font-size:12.5px}
+
+    /* 每張對比表 */
+    .cpc{border:1px solid #e6e9f2;border-radius:16px;box-shadow:none;margin-bottom:18px}
+    .cph{background:#fff;color:#141a2e;border-bottom:0;padding:20px 22px 4px;font-size:17px;letter-spacing:.5px}
+    .cph small{color:#6c778c}
+
+    /* 標題行：白底，下方一條深色細線；每個方案欄頂有一條方案顏色的細線 */
+    table.cmp thead th{background:#fff;color:#6c778c;font-size:12px;font-weight:700;text-align:right;vertical-align:bottom;padding:16px 22px 12px;border-right:0;border-bottom:1px solid #141a2e}
+    table.cmp thead th:first-child{text-align:left}
+    table.cmp thead th.sh{background:linear-gradient(var(--c),var(--c)) 22px 0/calc(100% - 44px) 3px no-repeat #fff;color:#141a2e;font-size:13.5px;font-weight:700;line-height:1.45;min-width:170px;max-width:240px;box-shadow:none}
+    table.cmp thead th.sh:has(.ty.w){background:linear-gradient(var(--c),var(--c)) 22px 0/calc(100% - 44px) 3px no-repeat #fff}
+    table.cmp th.sh .ty{background:#f1f4fa;color:#6c778c;border:0;font-size:11px;font-weight:600;padding:1px 9px;margin-top:6px}
+    table.cmp th.sh .ty.w{background:#fff;color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+
+    /* 內容：只保留橫向細線 */
+    table.cmp tbody tr td{text-align:right;vertical-align:middle;font-size:16px;font-weight:600;color:#141a2e;letter-spacing:.2px;padding:15px 22px;background:#fff;border-right:0;border-bottom:1px solid #eef1f6}
+    table.cmp tbody tr:nth-child(even) td{background:#fff}
+    table.cmp tbody tr:hover td{background:#fafbfd}
+    table.cmp tbody tr td:first-child{text-align:left;font-size:13.5px;font-weight:700;color:#4a556b;background:#fff;border-right:0}
+    table.cmp tbody tr:last-child td{border-bottom:0}
+    table.cmp tbody tr td small{font-size:11.5px;font-weight:500;color:#9aa5b8}
+    /* 最高值：淡金底、金色字，前面有「最高」小標籤 */
+    table.cmp tbody tr td.best{background:#fffaf0!important;color:#a86a12;font-weight:800;box-shadow:none}
+    .bst{display:inline-block;width:auto;height:auto;margin-right:8px;padding:1px 5px;border:1px solid #e3c58a;border-radius:4px;background:none;color:#a86a12;font-size:0;line-height:1.3;vertical-align:2px}
+    .bst::before{content:"最高";font-size:10.5px;font-weight:700;letter-spacing:1px}
+    table.cmp tbody tr td.df{font-size:13px;font-weight:500;color:#9aa5b8;background:#fff;border-left:1px solid #eef1f6}
+    @media(max-width:600px){
+      .cph{padding:16px 14px 2px}
+      table.cmp thead th{padding:14px 14px 10px}
+      table.cmp thead th.sh{min-width:132px;background-position:14px 0;background-size:calc(100% - 28px) 3px}
+      table.cmp tbody tr td{font-size:14.5px;padding:12px 14px}
+      .cwc b{font-size:20px}
+    }
+  </style>
+  <script>
+  (function(){
+    var $id=function(i){return document.getElementById(i);};
+
+    /* 各部分的編號：按實際有顯示的部分順序排列（沒有「提取規劃」時，方案對比顯示為 3） */
+    var ids=['upSec','anaSec','planSec','cmpSec','scSec'];
+    function renum(){
+      var n=0;
+      ids.forEach(function(id){
+        var s=$id(id);if(!s||s.classList.contains('hide'))return;
+        var b=s.querySelector('.chead .num');if(!b)return;
+        var v=String(++n);if(b.textContent!==v)b.textContent=v;
+      });
+    }
+    renum();
+    var ob=new MutationObserver(renum);
+    ids.forEach(function(id){var s=$id(id);if(s)ob.observe(s,{attributes:true,attributeFilter:['class']});});
+
+    /* 說明文字 */
+    var n1=document.querySelector('#anaSec .tw.tall + .note');
+    if(n1)n1.textContent='在上方「顯示事項」點擊，可選擇下表顯示哪些欄位。';
+    var l2=document.querySelector('#cmpSec .lead');
+    if(l2)l2.textContent='每個方案一欄，左右對照。';
+    var n2=document.querySelector('#cmpSec > .note');
+    if(n2)n2.innerHTML='標有「最高」的金色數字為各方案中的最高值。只比較兩個方案時，最右一欄顯示兩者相差。<br>「每個數字一張表」適合看每個方案隨時間的變化；「每個時間點一張表」適合集中看某一年各方案的全部數字。';
+  })();
+  </script>
   </body>
   </html>
