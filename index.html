@@ -1,3 +1,7 @@
+id: proposal-return-analysis-full
+name: 計劃書回報分析（完整代碼）
+type: html
+content: |-
   <!DOCTYPE html>
   <html lang="zh-HK">
   <head>
@@ -200,6 +204,8 @@
     #pt td{text-align:center}
     #mpTb th{padding:6px}
     #mpTb select{font-size:12px;padding:5px 6px;max-width:150px}
+    /* 悲觀／樂觀情景表：年齡欄置中 */
+    #sct tbody td:nth-child(2){text-align:center}
 
     /* ---------- 方案對比 ---------- */
     /* 對比設定：小標題＋分隔線；收起時標題顯示摘要 */
@@ -1592,7 +1598,7 @@
   /* 翻倍年度：點擊跳到該年度 */
   $('xmK').addEventListener('click',e=>{const b=e.target.closest('button[data-y]');if(b){sel=+b.dataset.y;render();}});
   /* 顯示事項：點擊加入或移出（同時影響數字卡及表格） */
-  $('itK').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+    $('itK').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
     if(k==='*')ITEMS.forEach(i=>showK.add(i.k));else if(showK.has(k))showK.delete(k);else showK.add(k);
     render();});
   $('vw').addEventListener('click',e=>{const v=e.target.dataset.v;if(v){view=v;table();}});
@@ -1804,7 +1810,8 @@
     apply();
   })();
   </script>
-      <!-- ===== 完整補丁 v3（取代之前所有補丁）：移除年度數字卡及翻倍標記、美化置頂快捷列、部分編號按實際順序、方案對比為逐年彩色分欄大表（每欄有完整外框） ===== -->
+
+  <!-- ===== 版面調整 A：移除年度數字卡及翻倍標記、美化置頂快捷列、部分編號按實際順序、方案對比為逐年彩色分欄大表 ===== -->
   <style>
     /* ---------- 1. 移除：保單年度大標題、滑桿、數字卡、計算過程、翻倍年度 ---------- */
     #anaSec>.lead,#anaSec .sel,#sl,#tiles,#anaSec details.calc,#xmK,#tb .xm{display:none!important}
@@ -1844,10 +1851,11 @@
       background:radial-gradient(circle at 100% 100%,rgba(255,255,255,0) 17.5px,#fff 18px) 0 0/18px 18px no-repeat,radial-gradient(circle at 0 100%,rgba(255,255,255,0) 17.5px,#fff 18px) 100% 0/18px 18px no-repeat,linear-gradient(165deg,rgba(255,255,255,.22),rgba(0,0,0,.16)),var(--c);background-clip:padding-box}
     table.cx thead tr th.hd.w{background:radial-gradient(circle at 100% 100%,rgba(255,255,255,0) 17.5px,#fff 18px) 0 0/18px 18px no-repeat,radial-gradient(circle at 0 100%,rgba(255,255,255,0) 17.5px,#fff 18px) 100% 0/18px 18px no-repeat,repeating-linear-gradient(135deg,rgba(255,255,255,.14) 0 8px,rgba(255,255,255,0) 8px 16px),linear-gradient(165deg,rgba(255,255,255,.22),rgba(0,0,0,.16)),var(--c);background-clip:padding-box}
     table.cx thead tr th.hd.one{min-width:160px}
-    .hn{font-size:15px;font-weight:800;line-height:1.4;letter-spacing:.3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-    .ht{display:inline-block;margin-top:7px;font-size:11px;font-weight:700;padding:2px 12px;border-radius:99px;background:rgba(255,255,255,.26)}
+    /* 以下三項只限方案對比表格內使用（之前沒有限定範圍，會影響悲觀／樂觀情景表「現時假設」三欄的標題） */
+    table.cx .hn{font-size:15px;font-weight:800;line-height:1.4;letter-spacing:.3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    table.cx .ht{display:inline-block;margin-top:7px;font-size:11px;font-weight:700;padding:2px 12px;border-radius:99px;background:rgba(255,255,255,.26)}
     table.cx th.hd.w .ht{background:#fff;color:var(--c)}
-    .hm{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.3);font-size:12.5px;font-weight:600;white-space:nowrap}
+    table.cx .hm{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.3);font-size:12.5px;font-weight:600;white-space:nowrap}
     /* 第二行標題：對比項目名稱 */
     table.cx thead tr th.sb{position:sticky;top:var(--h1,0px);z-index:2;min-width:96px;padding:8px 10px;font-size:12px;font-weight:700;text-align:center;color:var(--c);background:linear-gradient(rgba(255,255,255,.8),rgba(255,255,255,.8)),var(--c);border-left:1px solid #fff}
     /* 數字格：方案顏色的淡底，隔行稍深 */
@@ -1877,7 +1885,7 @@
       table.cx thead tr th.sb{min-width:80px}
       table.cx tbody tr td.v{font-size:13.5px;padding:7px 8px}
       table.cx tbody tr td.t0{padding:7px 10px}
-      .hn{font-size:13.5px}
+      table.cx .hn{font-size:13.5px}
       .jump{padding-left:6px}
       .jump button{padding:5px 11px 5px 5px}
     }
@@ -2000,7 +2008,8 @@
     if(n2)n2.textContent='👑 為同一年度各方案中的最高值；欄頂有斜紋的是「提取」版本。';
   })();
   </script>
-    <!-- ===== 補丁 v4：① 手動輸入按鍵 ② 「查看情況」獨立一行 ③ 對比設定按鍵 ④ 方案對比標題框 ===== -->
+
+  <!-- ===== 版面調整 B：① 手動輸入按鍵 ② 「查看情況」獨立一行 ③ 對比設定按鍵 ===== -->
   <style>
     /* ---------- 1. 「手動輸入」按鍵 ---------- */
     #mpOpen{display:inline-flex;align-items:center;gap:9px;padding:6px 18px 6px 6px;border-radius:99px;border:1px solid #f0cd8a;background:linear-gradient(180deg,#fff,#fff8ec);color:#141a2e;font-size:14px;font-weight:700;letter-spacing:1px;box-shadow:0 3px 10px rgba(196,127,34,.16)}
@@ -2037,21 +2046,9 @@
     #cpSet[open]{background:#f6f8fc;border:1px solid #e3e7f0;border-radius:20px;padding:14px 16px 6px}
     #cpSet[open]>summary{margin-bottom:14px}
 
-    /* ---------- 4. 方案對比：欄頂標題框，提高對比度 ---------- */
-    /* 方案名稱：白色標題框＋深色字 */
-    table.cx thead tr th.hd .hn{display:block;overflow:visible;-webkit-line-clamp:unset;background:#fff;color:#141a2e;color:color-mix(in srgb,var(--c) 30%,#141a2e);border-radius:11px;padding:9px 10px;font-size:14.5px;line-height:1.45;box-shadow:0 4px 12px rgba(12,19,34,.22)}
-    /* 不提取／提取 標籤：實色底 */
-    table.cx thead tr th.hd .ht{margin-top:9px;font-size:12px;font-weight:800;letter-spacing:2px;padding:3px 14px 3px 16px;background:#141a2e;color:#fff;border:1.5px solid rgba(255,255,255,.75);box-shadow:0 2px 6px rgba(12,19,34,.25)}
-    table.cx thead tr th.hd.w .ht{background:#fff;color:#141a2e;color:color-mix(in srgb,var(--c) 55%,#141a2e);border-color:#fff}
-    /* 繳費年期及保費：深色半透明底 */
-    table.cx thead tr th.hd .hm{margin-top:9px;padding:5px 8px;border-top:0;border-radius:8px;background:rgba(12,19,34,.38);color:#fff;font-size:12.5px;font-weight:700}
-    /* 第二行（單利／IRR 複利等）：字色加深 */
-    table.cx thead tr th.sb{color:#141a2e;color:color-mix(in srgb,var(--c) 55%,#141a2e);font-size:12.5px;font-weight:800;background:linear-gradient(rgba(255,255,255,.72),rgba(255,255,255,.72)),var(--c)}
-
     @media(max-width:600px){
       .mdrow>span{padding-left:4px}
       .mdrow .tabs button{padding:7px 12px}
-      table.cx thead tr th.hd .hn{font-size:13px;padding:7px 8px}
     }
   </style>
   <script>
