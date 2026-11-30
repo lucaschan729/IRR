@@ -1804,7 +1804,7 @@
     apply();
   })();
   </script>
-  <!-- ===== 完整補丁（取代補丁 1、2）：移除年度數字卡及翻倍標記、美化置頂快捷列、部分編號按實際順序、方案對比改為彩色分欄 ===== -->
+    <!-- ===== 完整補丁 v2（取代之前所有補丁）：移除年度數字卡及翻倍標記、美化置頂快捷列、部分編號按實際順序、方案對比改為逐年彩色分欄大表 ===== -->
   <style>
     /* ---------- 1. 移除：保單年度大標題、滑桿、數字卡、計算過程、翻倍年度 ---------- */
     #anaSec>.lead,#anaSec .sel,#sl,#tiles,#anaSec details.calc,#xmK,#tb .xm{display:none!important}
@@ -1825,38 +1825,42 @@
     .jump button.on kbd{background:linear-gradient(145deg,#eeae48,#b9742a);color:#fff;box-shadow:0 3px 8px rgba(196,127,34,.4)}
     .schbar{border-top-color:#e3e7f0}
 
-    /* ---------- 3. 方案對比：每個方案一條彩色直欄，欄頂為方案卡 ---------- */
-    .cpc{border:0;box-shadow:none;background:transparent;overflow:visible;margin-bottom:28px}
-    .cph{background:transparent;border:0;padding:0 2px 12px;font-size:18px}
-    .cph small{font-size:12px;color:#9aa5b8}
-    table.cx{border-collapse:separate;border-spacing:6px 0;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}
+    /* ---------- 3. 方案對比：一張大表，每個方案一條彩色直欄，逐年列出 ---------- */
+    #cmpSec .cbar{display:none}
+    .cpc{border:0;box-shadow:none;background:transparent;margin-bottom:6px;border-radius:0}
+    .cpc .tw.tall{max-height:78vh}
+    table.cx{border-collapse:separate;border-spacing:0;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}
     table.cx th,table.cx td{border:0}
-    table.cx thead th{position:static;background:#fff;color:#6c778c;font-size:12px;font-weight:700;text-align:center;vertical-align:bottom;padding:10px 8px}
-    table.cx thead th.t0{position:sticky;left:0;z-index:2}
+    /* 左上角及年度欄：固定在左邊 */
+    table.cx thead th.t0{position:sticky;left:0;top:0;z-index:4;background:#fff;color:#6c778c;font-size:12px;font-weight:700;vertical-align:bottom;padding:8px 12px}
+    table.cx tbody tr td.t0{position:sticky;left:0;z-index:1;background:#fff;color:#9aa5b8;font-size:14px;font-weight:600;padding:7px 14px}
+    table.cx tbody tr.key td.t0{color:#d97706;font-weight:800;font-size:15px}
     /* 欄頂方案卡：方案顏色、白字；「提取」版本加斜紋 */
-    table.cx thead th.hd{vertical-align:top;white-space:normal;min-width:150px;max-width:220px;padding:14px 12px 16px;border-radius:14px 14px 0 0;color:#fff;background:linear-gradient(165deg,rgba(255,255,255,.2),rgba(0,0,0,.14)),var(--c)}
+    table.cx thead th.hd{position:sticky;top:0;z-index:3;vertical-align:top;white-space:normal;padding:14px 12px;border-left:6px solid #fff;border-radius:20px 20px 0 0;color:#fff;text-align:center;background:linear-gradient(165deg,rgba(255,255,255,.2),rgba(0,0,0,.14)),var(--c)}
     table.cx thead th.hd.w{background:repeating-linear-gradient(135deg,rgba(255,255,255,.14) 0 8px,rgba(255,255,255,0) 8px 16px),linear-gradient(165deg,rgba(255,255,255,.2),rgba(0,0,0,.14)),var(--c)}
-    table.cx th.hd br{display:none}
-    .hn{font-size:13px;font-weight:700;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    table.cx thead th.hd.one{min-width:150px}
+    .hn{font-size:14px;font-weight:800;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
     .ht{display:inline-block;margin-top:6px;font-size:11px;font-weight:700;padding:1px 10px;border-radius:99px;background:rgba(255,255,255,.25)}
     table.cx th.hd.w .ht{background:#fff;color:var(--c)}
-    .hv{margin-top:8px;font-size:24px;font-weight:800;letter-spacing:-.3px;line-height:1.1}
-    .hv::before{content:attr(data-v)}
-    /* 內容：每欄帶方案顏色的淡底，隔行稍深 */
-    table.cx tbody tr td{text-align:center;vertical-align:middle;padding:10px 12px;font-size:15.5px;font-weight:600;color:#141a2e;background:linear-gradient(rgba(255,255,255,.93),rgba(255,255,255,.93)),var(--c)}
-    table.cx tbody tr:nth-child(even) td{background:linear-gradient(rgba(255,255,255,.86),rgba(255,255,255,.86)),var(--c)}
-    table.cx tbody tr td.t0{position:sticky;left:0;z-index:1;background:#fff;color:#6c778c;font-size:14px;font-weight:800}
-    table.cx tbody tr:last-child td{border-radius:0 0 12px 12px}
-    table.cx td small{font-size:11px;font-weight:500;color:#9aa5b8}
+    .hm{margin-top:6px;font-size:12px;font-weight:600;opacity:.9;white-space:nowrap}
+    /* 第二行標題：對比項目名稱 */
+    table.cx thead th.sb{position:sticky;top:var(--h1,0px);z-index:2;min-width:92px;padding:7px 10px;font-size:12px;font-weight:700;text-align:center;color:var(--c);background:linear-gradient(rgba(255,255,255,.8),rgba(255,255,255,.8)),var(--c)}
+    table.cx .f{border-left:6px solid #fff}
+    /* 內容：每欄帶方案顏色的淡底，隔行稍深；每 5 年一行加粗 */
+    table.cx tbody tr td{text-align:center;vertical-align:middle;padding:7px 10px;font-size:14.5px;font-weight:500;color:#141a2e;color:color-mix(in srgb,var(--c) 72%,#141a2e);background:linear-gradient(rgba(255,255,255,.95),rgba(255,255,255,.95)),var(--c)}
+    table.cx tbody tr:nth-child(even) td{background:linear-gradient(rgba(255,255,255,.88),rgba(255,255,255,.88)),var(--c)}
+    table.cx tbody tr:nth-child(even) td.t0{background:#fff}
+    table.cx tbody tr.key td{font-weight:800}
+    /* 方案數據完結後的空白區 */
+    table.cx tbody tr td.end{vertical-align:middle;font-size:17px;font-weight:800;color:var(--c);background:linear-gradient(rgba(255,255,255,.93),rgba(255,255,255,.93)),var(--c)}
+    table.cx tbody tr td.end span{opacity:.45}
     /* 最高值：方案顏色的色塊＋皇冠 */
-    .pk{display:inline-block;position:relative;background:var(--c);color:#fff;border-radius:7px;padding:2px 11px;font-weight:800}
-    .pk i{display:none}
-    .pk::after{content:"👑";position:absolute;right:-9px;top:-11px;font-size:13px;transform:rotate(18deg)}
+    .pk{display:inline-block;position:relative;background:var(--c);color:#fff;border-radius:6px;padding:1px 10px}
+    .pk::after{content:"👑";position:absolute;right:-9px;top:-10px;font-size:12px;transform:rotate(18deg)}
     @media(max-width:600px){
-      table.cx{border-spacing:4px 0}
-      table.cx thead th.hd{min-width:118px;padding:12px 8px 14px}
-      .hv{font-size:19px}
-      table.cx tbody tr td{font-size:14px;padding:9px 8px}
+      table.cx thead th.hd{padding:11px 8px;border-radius:14px 14px 0 0}
+      table.cx thead th.sb{min-width:78px}
+      table.cx tbody tr td{font-size:13.5px;padding:6px 8px}
       .jump{padding-left:6px}
       .jump button{padding:5px 11px 5px 5px}
     }
@@ -1865,45 +1869,57 @@
   /* 不再計算翻倍年度（表格內的 ×2、×3 標記，以及因此自動加入的重點年度都會消失） */
   marks=function(){};
 
-  /* 方案對比：重新繪製。每個方案一條彩色直欄，欄頂為方案卡；最高值以色塊加皇冠標示 */
+  /* 方案對比的預設：每一年；對比項目為「單利」及「IRR 複利」（可在「對比設定」更改） */
+  cp.rg='all';cp.K.length=0;cp.K.push('simple','irr');
+
+  /* 方案對比：一張大表。每個方案一條彩色直欄（欄頂為方案卡），欄內並排所選的對比項目，每行一個年度 */
+  var cxGrid=null;   /* 供「複製對比」使用的純文字表格 */
   cmpHtml=function(K,V,P){
     var pts=P.map(function(p){return{p:p,rs:V.map(function(v){return cpRow(v,p);})};}).filter(function(q){return q.rs.some(function(r){return r;});});
-    if(!pts.length)return'';
-    var A=byAge(),h='';
-    /* 各方案在同一時間點的年齡（或保單年度）相同時，只顯示一次 */
-    var subOf=function(q){var s=[];q.rs.forEach(function(r){if(r){var x=cpSub(r);if(s.indexOf(x)<0)s.push(x);}});return s.length===1?s[0]:null;};
-    /* 欄頂方案卡；big：大字（不放入文字內容，複製表格時不會帶出） */
-    var head=function(v,big){return'<th class="hd'+(v.k==='w'?' w':'')+'" style="--c:'+v.c+'"><div class="hn">'+esc(v.l)+'</div><br><span class="ht">'+v.t+'</span>'+(big!=null?'<div class="hv" data-v="'+esc(big)+'"></div>':'')+'</th>';};
-    var cells=function(m,rs,sub){
-      var xs=rs.map(function(r){return val(r,m.k);}),ok=xs.filter(function(x){return x!=null;});
-      var best=ok.length>1&&!m.nb&&Math.max.apply(null,ok)>Math.min.apply(null,ok)?Math.max.apply(null,ok):null;
-      return rs.map(function(r,i){
-        var t=r?m.f(xs[i]):'—';
-        if(best!=null&&xs[i]===best)t='<span class="pk"><i>★ </i>'+t+'</span>';
-        return'<td style="--c:'+V[i].c+'">'+t+(sub&&r?'<br><small>'+cpSub(r)+'</small>':'')+'</td>';
-      }).join('');
-    };
-    if(cp.ly==='m'){
-      /* 每個數字一張表：每行一個時間點；欄頂大字為最後一個時間點的數字 */
-      var last=pts[pts.length-1];
-      K.forEach(function(m){
-        h+='<div class="cpc"><div class="cph">'+m.n+'<small>欄頂大字為'+cpLab(last.p)+'</small></div><div class="tw"><table class="cx"><thead><tr><th class="t0">'+(A?'年齡':'保單年度')+'</th>'+
-          V.map(function(v,i){return head(v,m.f(val(last.rs[i],m.k)));}).join('')+'</tr></thead><tbody>'+
-          pts.map(function(q){var s=subOf(q);return'<tr><td class="t0">'+q.p+(s?'<br><small>'+s+'</small>':'')+'</td>'+cells(m,q.rs,!s)+'</tr>';}).join('')+
-          '</tbody></table></div></div>';
+    if(!pts.length){cxGrid=null;return'';}
+    var A=byAge(),n=K.length,all=cp.rg==='all';
+    /* 每個方案最後一個有數據的時間點 */
+    var lastI=V.map(function(v,i){var k=-1;pts.forEach(function(q,j){if(q.rs[i])k=j;});return k;});
+    var g=[[A?'年齡':'保單年度']];
+    var h='<div class="cpc"><div class="tw tall"><table class="cx"><thead><tr><th class="t0" rowspan="2">'+(A?'年齡':'年度')+'</th>';
+    V.forEach(function(v){
+      var s=schemes[v.si],b=s.base[s.base.length-1];
+      h+='<th class="hd'+(v.k==='w'?' w':'')+(n===1?' one':'')+'" colspan="'+n+'" style="--c:'+v.c+'"><div class="hn">'+esc(v.l)+'</div><span class="ht">'+v.t+'</span>'+
+        '<div class="hm">'+esc(s.term)+' · '+fmt(b.prem)+(s.cur?' '+esc(s.cur):'')+'</div></th>';
+    });
+    h+='</tr><tr>';
+    V.forEach(function(v){K.forEach(function(m,k){
+      h+='<th class="sb'+(k?'':' f')+'" style="--c:'+v.c+'">'+m.n+'</th>';
+      g[0].push(v.l+'｜'+v.t+'｜'+m.n);
+    });});
+    h+='</tr></thead><tbody>';
+    pts.forEach(function(q,j){
+      /* 顯示每一年時，只在每 5 年的一行加粗及標示最高值 */
+      var key=!all||q.p%5===0,row=[cpLab(q.p)];
+      var best=K.map(function(m){
+        var ok=q.rs.map(function(r){return val(r,m.k);}).filter(function(x){return x!=null;});
+        return ok.length>1&&!m.nb&&Math.max.apply(null,ok)>Math.min.apply(null,ok)?Math.max.apply(null,ok):null;
       });
-    }else{
-      /* 每個時間點一張表：每行一個數字 */
-      pts.forEach(function(q){
-        var s=subOf(q);
-        h+='<div class="cpc"><div class="cph">'+cpLab(q.p)+(s?'<small>'+s+'</small>':'')+'</div><div class="tw"><table class="cx"><thead><tr><th class="t0">項目</th>'+
-          V.map(function(v){return head(v,null);}).join('')+'</tr></thead><tbody>'+
-          (s?'':'<tr><td class="t0">'+(A?'保單年度':'年齡')+'</td>'+q.rs.map(function(r,i){return'<td style="--c:'+V[i].c+'">'+(r?cpSub(r):'—')+'</td>';}).join('')+'</tr>')+
-          K.map(function(m){return'<tr><td class="t0">'+m.n+'</td>'+cells(m,q.rs,false)+'</tr>';}).join('')+
-          '</tbody></table></div></div>';
+      h+='<tr class="'+(key?'key':'')+'"><td class="t0">'+q.p+'</td>';
+      V.forEach(function(v,i){
+        var r=q.rs[i];
+        /* 方案數據完結後：合併成一格 */
+        if(!r&&lastI[i]>=0&&j>lastI[i]){
+          if(j===lastI[i]+1)h+='<td class="end f" colspan="'+n+'" rowspan="'+(pts.length-j)+'" style="--c:'+v.c+'"><span>至'+cpLab(pts[lastI[i]].p)+'</span></td>';
+          K.forEach(function(){row.push('');});
+          return;
+        }
+        K.forEach(function(m,k){
+          var x=val(r,m.k),t=r?m.f(x):'—';
+          row.push(r?t:'');
+          if(key&&best[k]!=null&&x===best[k])t='<span class="pk">'+t+'</span>';
+          h+='<td class="'+(k?'':'f')+'" style="--c:'+v.c+'">'+t+'</td>';
+        });
       });
-    }
-    return h;
+      h+='</tr>';g.push(row);
+    });
+    cxGrid=g;
+    return h+'</tbody></table></div></div>';
   };
 
   (function(){
@@ -1937,12 +1953,31 @@
     var ob=new MutationObserver(renumS);
     ids.forEach(function(id){var s=$id(id);if(s)ob.observe(s,{attributes:true,attributeFilter:['class']});});
 
+    /* 方案對比：捲動時兩行標題都固定在頂部（第二行的位置按第一行的實際高度計算） */
+    var out=$id('cpOut');
+    function fix(){
+      var t=out.querySelector('table.cx');if(!t||!t.tHead)return;
+      var hh=t.tHead.rows[0].offsetHeight;if(hh)t.style.setProperty('--h1',hh+'px');
+    }
+    new MutationObserver(fix).observe(out,{childList:true});
+    window.addEventListener('resize',fix);
+    window.addEventListener('scroll',fix,{passive:true});
+
+    /* 對比設定預設展開，方便直接選擇對比項目 */
+    var set=$id('cpSet');if(set)set.open=true;
+
+    /* 複製對比：按大表內容複製 */
+    $id('cpCopy').onclick=function(){
+      if(!cxGrid){alert('沒有可複製的對比內容。');return;}
+      copyOut('方案對比｜'+(byAge()?'同一年齡':'同一保單年度'),[{h:null,g:cxGrid}]);
+    };
+
     /* 說明文字：減到最少 */
     var n1=document.querySelector('#anaSec .tw.tall + .note');
     if(n1)n1.textContent='在上方「顯示事項」點擊，可選擇下表顯示哪些欄位。';
     var l2=document.querySelector('#cmpSec .lead');if(l2)l2.remove();
     var n2=document.querySelector('#cmpSec > .note');
-    if(n2)n2.textContent='👑 為各方案中的最高值；欄頂有斜紋的是「提取」版本。';
+    if(n2)n2.textContent='👑 為同一年度各方案中的最高值；欄頂有斜紋的是「提取」版本。';
   })();
   </script>
   </body>
