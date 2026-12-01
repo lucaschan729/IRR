@@ -346,7 +346,6 @@
     <div class="hd">
       <div class="eyebrow">PROPOSAL RETURN ANALYSIS</div>
       <h1>計劃書<em>回報分析</em></h1>
-      <p>上傳建議書 PDF（繁體或簡體），自動讀取產品名稱、繳費年期，以及「不提取」及「提取」兩種情況，可上傳多份作方案對比。</p>
     </div>
   </header>
   <main>
@@ -358,7 +357,6 @@
       <div id="schBox" class="hide" style="margin-top:16px">
         <div class="chips" id="sch"></div>
         <div class="row"><span style="font-size:13px;color:var(--mut)">方案名稱</span><input type="text" id="name" style="flex:1;min-width:200px"><button class="btn" id="schDel">移除此方案</button><button class="btn pri" id="pdf">⬇ 匯出 PDF</button><button class="btn pri" id="xl">⬇ 匯出 Excel</button></div>
-        <div class="note">方案名稱已自動使用建議書內的產品名稱及繳費年期，可自行修改。</div>
         <!-- 匯出設定：按「匯出 PDF／Excel」才顯示 -->
         <div id="xlBox" class="xlbox hide">
           <div id="xlSchW">
@@ -1996,13 +1994,6 @@
       copyOut('方案對比｜'+(byAge()?'同一年齡':'同一保單年度'),[{h:null,g:cxGrid}]);
     };
 
-    /* 說明文字：減到最少 */
-    var n1=document.querySelector('#anaSec .tw.tall + .note');
-    if(n1)n1.textContent='在上方「顯示事項」點擊，可選擇下表顯示哪些欄位。';
-    var l2=document.querySelector('#cmpSec .lead');if(l2)l2.remove();
-    var n2=document.querySelector('#cmpSec > .note');
-    if(n2)n2.textContent='👑 為同一年度各方案中的最高值；欄頂有斜紋的是「提取」版本。';
-  })();
   </script>
 
   <!-- ===== 版面調整 B：① 手動輸入按鍵 ② 「查看情況」獨立一行 ③ 對比設定按鍵 ===== -->
