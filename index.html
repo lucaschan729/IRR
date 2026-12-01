@@ -346,6 +346,7 @@
     <div class="hd">
       <div class="eyebrow">PROPOSAL RETURN ANALYSIS</div>
       <h1>計劃書<em>回報分析</em></h1>
+      <p>上傳建議書 PDF（繁體或簡體），自動讀取產品名稱、繳費年期，以及「不提取」及「提取」兩種情況，可上傳多份作方案對比。</p>
     </div>
   </header>
   <main>
@@ -357,6 +358,7 @@
       <div id="schBox" class="hide" style="margin-top:16px">
         <div class="chips" id="sch"></div>
         <div class="row"><span style="font-size:13px;color:var(--mut)">方案名稱</span><input type="text" id="name" style="flex:1;min-width:200px"><button class="btn" id="schDel">移除此方案</button><button class="btn pri" id="pdf">⬇ 匯出 PDF</button><button class="btn pri" id="xl">⬇ 匯出 Excel</button></div>
+        <div class="note">方案名稱已自動使用建議書內的產品名稱及繳費年期，可自行修改。</div>
         <!-- 匯出設定：按「匯出 PDF／Excel」才顯示 -->
         <div id="xlBox" class="xlbox hide">
           <div id="xlSchW">
@@ -1994,6 +1996,13 @@
       copyOut('方案對比｜'+(byAge()?'同一年齡':'同一保單年度'),[{h:null,g:cxGrid}]);
     };
 
+    /* 說明文字：減到最少 */
+    var n1=document.querySelector('#anaSec .tw.tall + .note');
+    if(n1)n1.textContent='在上方「顯示事項」點擊，可選擇下表顯示哪些欄位。';
+    var l2=document.querySelector('#cmpSec .lead');if(l2)l2.remove();
+    var n2=document.querySelector('#cmpSec > .note');
+    if(n2)n2.textContent='👑 為同一年度各方案中的最高值；欄頂有斜紋的是「提取」版本。';
+  })();
   </script>
 
   <!-- ===== 版面調整 B：① 手動輸入按鍵 ② 「查看情況」獨立一行 ③ 對比設定按鍵 ===== -->
@@ -2076,6 +2085,257 @@
       s.appendChild(ic);s.appendChild(tx);
       if(sm)s.appendChild(sm);
       if(em)s.appendChild(em);
+    }
+  })();
+  </script>
+    <!-- ============================================================
+       計劃書回報分析 · 高端設計與 Excel 美化模組
+       用法：把本模組整段貼在原頁面 </body> 之前（最後一個 </script> 之後）
+       特點：完全不改動原有程式，全部以覆蓋方式升級
+       ============================================================ -->
+
+  <!-- 1. 字體：標題用襯線體營造私人銀行質感，內文維持黑體保證易讀 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+  /* ===== A. 整體視覺語言升級（後置覆蓋，原樣式全數保留作 fallback） ===== */
+  :root{
+    --ink:#101828;          /* 主文字：更深的墨藍黑 */
+    --navy:#0e1a33;
+    --gold:#c9a24b;         /* 降低飽和度的「香檳金」，更高端 */
+    --gold-d:#a8853a;
+    --gold2:#e7d3a1;
+    --radius:20px;
+  }
+  body{
+    font-family:"Noto Sans TC","PingFang HK","Microsoft JhengHei",sans-serif;
+    color:var(--ink);
+    letter-spacing:.2px;
+    background:linear-gradient(180deg,#f4f6fa 0%,#eef1f7 100%);
+  }
+
+  /* ---- 頁首：加深色階、細金線、襯線標題 ---- */
+  header{
+    background:
+      radial-gradient(900px 420px at 85% -10%,rgba(201,162,75,.16),transparent 60%),
+      linear-gradient(150deg,#0a1122 0%,#101b38 48%,#1b2a52 100%);
+    padding:52px 24px 118px;
+  }
+  header::before{border-color:rgba(201,162,75,.13);background:rgba(201,162,75,.06)}
+  .eyebrow{color:var(--gold2);letter-spacing:7px;font-weight:600}
+  .eyebrow::after{content:"";display:block;width:56px;height:2px;margin-top:10px;
+    background:linear-gradient(90deg,var(--gold),transparent)}
+  header h1{
+    font-family:"Noto Serif TC","PingFang HK",serif;
+    font-weight:900;font-size:44px;letter-spacing:4px;
+    text-shadow:0 2px 24px rgba(0,0,0,.35);
+  }
+  header h1 em{color:var(--gold2)}
+  header p{color:#aeb8cd;letter-spacing:.5px}
+
+  /* ---- 卡片：更柔和的浮起感、hover 微互動 ---- */
+  section{
+    border-radius:var(--radius);
+    border:1px solid #e8ebf3;
+    box-shadow:0 1px 2px rgba(16,24,40,.03),0 16px 40px -12px rgba(16,24,40,.10);
+    transition:box-shadow .3s ease;
+  }
+  section:hover{box-shadow:0 2px 4px rgba(16,24,40,.04),0 24px 56px -16px rgba(16,24,40,.14)}
+
+  /* ---- 標題系統：襯線中文 + 襯線英文副題 ---- */
+  h2{font-family:"Noto Serif TC",serif;font-weight:900;letter-spacing:2px;color:var(--navy)}
+  h2 i{font-family:"Noto Serif TC",serif;font-style:italic;letter-spacing:3.5px;color:#a8b3c6}
+  .chead::after{background:linear-gradient(90deg,var(--gold2),var(--gold-d))}
+  .num{
+    background:linear-gradient(145deg,var(--gold2),var(--gold-d));
+    box-shadow:0 8px 18px rgba(168,133,58,.35),inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .th-bar b{font-family:"Noto Serif TC",serif;letter-spacing:1.5px}
+  .th-bar b::before{background:linear-gradient(var(--gold2),var(--gold-d))}
+
+  /* ---- 上傳區：更精緻的虛線與圖示感 ---- */
+  .drop{
+    border-color:var(--gold2);border-radius:var(--radius);
+    background:linear-gradient(180deg,#fffdf8,#fdf6e9);
+    font-family:"Noto Serif TC",serif;letter-spacing:2px;
+    transition:all .25s ease;
+  }
+  .drop:hover,.drop.over{
+    border-color:var(--gold);background:#fdf3df;
+    box-shadow:0 14px 34px rgba(201,162,75,.25);
+  }
+
+  /* ---- 按鈕：統一圓角、細邊、高級陰影 ---- */
+  .btn{border-radius:12px;letter-spacing:1px;transition:all .18s ease}
+  .btn.gold{
+    background:linear-gradient(135deg,#e3c27c,#b98e3e);color:#241a05;
+    box-shadow:0 8px 20px rgba(168,133,58,.35),inset 0 1px 0 rgba(255,255,255,.45);
+  }
+  .btn.pri{background:linear-gradient(135deg,#13203f,#22345f)}
+  .btn:focus-visible,input:focus-visible,select:focus-visible{
+    outline:2px solid var(--gold);outline-offset:2px;
+  }
+  .chips button{border-radius:99px;letter-spacing:.5px}
+
+  /* ---- 置頂導覽：毛玻璃 + 更細緻的膠囊 ---- */
+  .modebar{
+    background:rgba(255,255,255,.82);
+    -webkit-backdrop-filter:saturate(1.8) blur(18px);
+    backdrop-filter:saturate(1.8) blur(18px);
+    border:1px solid rgba(230,233,243,.9);
+    border-radius:20px;
+    box-shadow:0 14px 36px rgba(16,24,40,.14);
+  }
+  .tabs button.on{background:var(--navy);color:#fff;box-shadow:0 4px 10px rgba(14,26,51,.3)}
+  .jump button.on{background:#fbf4e4;border-color:#e7d3a1}
+
+  /* ---- 表格：更清爽的間距與表頭 ---- */
+  thead th{
+    background:linear-gradient(180deg,#16234a,#0e1a33);
+    letter-spacing:1px;font-weight:600;
+  }
+  th,td{padding:11px 14px}
+  tbody tr{transition:background .15s}
+  tbody tr:hover td{background:#fbf8f0!important}
+  td.best{background:#fdf3d9!important;color:#8a6a1f}
+  .tw{border-radius:18px;border-color:#e8ebf3;box-shadow:0 6px 18px rgba(16,24,40,.06)}
+
+  /* ---- 方案對比彩色大表微調 ---- */
+  table.cx thead tr th.hd{letter-spacing:.5px}
+  .pk{box-shadow:0 4px 10px rgba(16,24,40,.22)}
+
+  /* ---- 頁腳：分隔線與聲明排版 ---- */
+  footer{
+    max-width:1120px;margin:8px auto 0;padding-top:18px;
+    border-top:1px solid #e3e7f0;text-align:left;line-height:1.9;
+  }
+  footer::before{content:"※ ";color:var(--gold-d);font-weight:700}
+
+  @media(max-width:600px){
+    header{padding:44px 20px 100px}
+    header h1{font-size:32px;letter-spacing:2px}
+  }
+  </style>
+
+  <script>
+  /* ===== B. Excel 匯出美化：包裝原有函式，不修改原代碼 ===== */
+  (function(){
+    if(!window.ExcelJS)return;
+    var FONT='Microsoft JhengHei';   /* Excel 內統一用微軟正黑體，中文顯示最穩定 */
+    var GOLD='FFB98E3E',NAVY='FF13203F',CREAM='FFFDF6E9',LINE='FFD9C89A';
+
+    /* ---- B1. 升級 xInit：加品牌色帶 + 副標資訊更完整 ---- */
+    var xInit0=window.xInit;
+    window.xInit=function(ws,title,sub,ncol,w,tab){
+      xInit0(ws,title,sub,ncol,w,tab);
+      /* 標題列改用高端金邊襯底 */
+      var c=ws.getCell(1,1);
+      c.fill={type:'pattern',pattern:'solid',fgColor:{argb:NAVY}};
+      c.font={name:FONT,bold:true,size:20,color:{argb:'FFFFFFFF'}};
+      ws.getRow(1).height=44;
+      /* 副標列改為奶油金底深字，比純金底白字更雅致 */
+      c=ws.getCell(2,1);
+      c.fill={type:'pattern',pattern:'solid',fgColor:{argb:CREAM}};
+      c.font={name:FONT,size:10,bold:true,color:{argb:'FF8A6A1F'}};
+      c.border={bottom:{style:'medium',color:{argb:GOLD}}};
+      ws.getRow(2).height=24;
+      ws.properties.tabColor={argb:tab||GOLD};
+    };
+
+    /* ---- B2. 寫出前的全簿後處理：統一字體、標題列加粗、
+           數字欄自動千分位、斑馬紋補強、欄寬微調 ---- */
+    var WB0=ExcelJS.Workbook;
+    ExcelJS.Workbook=function(){
+      var wb=new WB0(),x=wb.xlsx,w0=x.writeBuffer.bind(x);
+      x.writeBuffer=function(o){
+        wb.eachSheet(function(ws){
+          var colMax={};
+          ws.eachRow({includeEmpty:false},function(row,rn){
+            var isHead=rn<=2;
+            row.eachCell({includeEmpty:false},function(c){
+              var v=c.value;
+              /* 1. 統一字體家族（保留原字重與顏色） */
+              var f=c.font||{};
+              c.font={name:FONT,size:f.size||(isHead?f.size:11),bold:!!f.bold,
+                      italic:!!f.italic,color:f.color||{argb:'FF101828'}};
+              /* 2. 對齊：標題置中；內容文字靠左、數字靠右並加千分位 */
+              if(!isHead){
+                if(typeof v==='number'){
+                  if(!c.numFmt||c.numFmt==='General')c.numFmt='#,##0;[Red]-#,##0';
+                  c.alignment={horizontal:'right',vertical:'middle',indent:1,wrapText:false};
+                }else if(typeof v==='string'&&v.length>10){
+                  c.alignment={horizontal:'left',vertical:'middle',wrapText:true};
+                }
+              }else{
+                c.alignment={horizontal:'center',vertical:'middle',wrapText:true};
+              }
+              /* 3. 記錄每欄最長內容，用於自動欄寬 */
+              var len=String(v==null?'':v).replace(/[^\x00-\xff]/g,'xx').length;
+              var cn=c.col;if(!colMax[cn]||len>colMax[cn])colMax[cn]=len;
+            });
+          });
+          /* 4. 自動欄寬：在原有寬度與內容長度之間取合理值（12–40） */
+          for(var cn in colMax){
+            var col=ws.getColumn(+cn),cur=col.width||12;
+            var fit=Math.min(40,Math.max(12,colMax[cn]+3));
+            if(fit>cur)col.width=fit;
+          }
+          /* 5. 凍結首兩列標題（若原表未設定凍結） */
+          if(!ws.views||!ws.views.length||!ws.views[0].state){
+            ws.views=[{state:'frozen',ySplit:2,showGridLines:false}];
+          }
+        });
+        return w0(o);
+      };
+      return wb;
+    };
+
+    /* ---- B3. 摘要卡列（xCards）字體升級 ---- */
+    var xCards0=window.xCards;
+    if(typeof xCards0==='function'){
+      window.xCards=function(ws,r,cards,span){
+        var nxt=xCards0(ws,r,cards,span);
+        cards.forEach(function(q,i){
+          var c1=i*span+1;
+          var lab=ws.getCell(r,c1),val=ws.getCell(r+1,c1);
+          lab.font={name:FONT,size:9,color:{argb:'FF8A8F9E'}};
+          val.font={name:FONT,bold:true,size:15,color:{argb:GOLD}};
+        });
+        return nxt;
+      };
+    }
+  })();
+  </script>
+
+  <script>
+  /* ===== C. 易用性小升級（代理人與客戶導向） ===== */
+  (function(){
+    var $=function(id){return document.getElementById(id);};
+
+    /* C1. 各區塊加「一句話說明」浮標，客戶第一次看也明白 */
+    var tips={
+      anaSec:'為客戶展示「哪一年退保值多少錢、回報幾多倍、IRR 幾多」。',
+      planSec:'把提取安排按用途（教育金、退休金等）整理成一頁摘要，方便講解。',
+      cmpSec:'多份建議書並排逐年對照，👑 即該年最佳方案，一眼看出高下。'
+    };
+    Object.keys(tips).forEach(function(id){
+      var s=$(id);if(!s)return;
+      var h=s.querySelector('.chead');if(!h)return;
+      var d=document.createElement('span');
+      d.style.cssText='font-size:12px;color:#8a8f9e;font-weight:400;letter-spacing:.3px;flex-basis:100%';
+      d.textContent='💡 '+tips[id];
+      h.appendChild(d);
+    });
+
+    /* C2. 匯出成功提示更明確 */
+    if(typeof window.toast==='function'){
+      var t0=window.toast;
+      window.toast=function(t){
+        if(/已下載 PDF/.test(t))t='✓ PDF 已匯出，可直接傳送給客戶';
+        t0(t);
+      };
     }
   })();
   </script>
